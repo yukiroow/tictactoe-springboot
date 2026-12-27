@@ -1,4 +1,6 @@
 HELP.md
+docs/STATE.md
+docs/TODO.md
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

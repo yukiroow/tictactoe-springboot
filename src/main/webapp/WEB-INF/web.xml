@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+    <context-param>
+        <param-name>tictactoe.storage.root</param-name>
+        <param-value>textdb</param-value>
+    </context-param>
+    <context-param>
+        <param-name>tictactoe.cors.allowed-origins</param-name>
+        <param-value>http://localhost:5173,http://127.0.0.1:5173</param-value>
+    </context-param>
+</web-app>
