@@ -34,12 +34,20 @@ asadmin start-domain
 4. Deploy the WAR to Payara.
 
 ```shell
-asadmin deploy target/tictactoe-springboot-1.0.0.war
+asadmin deploy --name tictactoe-springboot target/tictactoe-spring-1.0.0.war
 ```
 
 The Payara deployment descriptor sets the application context root to `/tictactoe-springboot`.
 
-The target runtime is specified for the migration. Build and deployment compatibility will be verified during implementation.
+| Interface | Path |
+|---|---|
+| REST base | `/tictactoe-springboot/api/v1` |
+| Health | `/tictactoe-springboot/api/v1/health` |
+| STOMP handshake | `/tictactoe-springboot/ws/v1` |
+
+The project foundation has been deployed and verified on Payara Server 7.2026.12 (build 21) with JDK 25.0.5.1. Health, HTTP CORS, STOMP 1.2 connections, and broker message delivery passed the deployment smoke test.
+
+The WAR contains a Jakarta CDI descriptor for Payara's Faces initialization and a Tyrus-native WebSocket endpoint bridge to Spring's STOMP broker. Jackson annotations use provided scope so Payara's Jackson 2 mappers and the application's Jackson 3 mapper share compatible annotations.
 
 ## Configuration
 
@@ -51,6 +59,12 @@ Configure the servlet context parameters in [WEB-INF/web.xml](src/main/webapp/WE
 | `tictactoe.cors.allowed-origins` | `http://localhost:5173,http://127.0.0.1:5173` |
 
 The storage implementation will resolve relative paths against Payara's `com.sun.aas.instanceRoot`. An absolute path can also be configured. The text database lives outside the deployed WAR so that records survive redeployment.
+
+For standalone development using the packaged WAR and embedded Tomcat, pass the allowed origins as a Spring Boot command-line property. Payara reads the servlet context parameters from `web.xml`.
+
+```shell
+java -jar target/tictactoe-spring-1.0.0.war --tictactoe.cors.allowed-origins=http://localhost:5173,http://127.0.0.1:5173
+```
 
 ## Postman collection
 
