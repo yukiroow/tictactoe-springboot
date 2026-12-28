@@ -2,6 +2,8 @@ package com.svi.tictactoespring.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.OptBoolean;
+import com.svi.tictactoespring.constant.DateTimeFormat;
 import com.svi.tictactoespring.enums.MoveSymbol;
 
 import java.time.LocalDateTime;
@@ -12,7 +14,7 @@ public class Move {
     private MoveSymbol symbol;
     private int location;
     @JsonProperty("datesave")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = DateTimeFormat.PATTERN, lenient = OptBoolean.FALSE)
     private LocalDateTime dateSave;
 
     public Move() {
