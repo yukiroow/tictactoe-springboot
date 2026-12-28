@@ -34,7 +34,7 @@ asadmin start-domain
 4. Deploy the WAR to Payara.
 
 ```shell
-asadmin deploy --name tictactoe-springboot target/tictactoe-spring-1.0.0.war
+asadmin deploy target/tictactoe-spring-1.0.0.war
 ```
 
 The Payara deployment descriptor sets the application context root to `/tictactoe-springboot`.
@@ -58,7 +58,7 @@ Configure the servlet context parameters in [WEB-INF/web.xml](src/main/webapp/WE
 | `tictactoe.storage.root` | `textdb` (relative to the Payara instance root) |
 | `tictactoe.cors.allowed-origins` | `http://localhost:5173,http://127.0.0.1:5173` |
 
-The storage implementation will resolve relative paths against Payara's `com.sun.aas.instanceRoot`. An absolute path can also be configured. The text database lives outside the deployed WAR so that records survive redeployment.
+The storage implementation resolves relative paths against Payara's `com.sun.aas.instanceRoot`. When running locally without that property, paths resolve against the working directory. An absolute path can also be configured. The application initializes the three textdb directories on startup. The text database lives outside the deployed WAR so that records survive redeployment.
 
 For standalone development using the packaged WAR and embedded Tomcat, pass the allowed origins as a Spring Boot command-line property. Payara reads the servlet context parameters from `web.xml`.
 
