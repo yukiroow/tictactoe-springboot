@@ -3,6 +3,7 @@ package com.svi.tictactoespring.repository.impl;
 import com.svi.tictactoespring.constant.ErrorMessage;
 import com.svi.tictactoespring.config.StorageConfig;
 import com.svi.tictactoespring.constant.DateTimeFormat;
+import com.svi.tictactoespring.constant.ValidationPattern;
 import com.svi.tictactoespring.enums.MoveSymbol;
 import com.svi.tictactoespring.exceptions.RecordNotFoundException;
 import com.svi.tictactoespring.exceptions.RecordReadException;
@@ -29,10 +30,18 @@ public class RoundRepositoryImpl implements RoundRepository {
     }
 
     @Override
+    public synchronized List<UUID> getRoundIds() {
+        return StorageFileUtil.listIds(directory, ValidationPattern.UUID).stream()
+                .filter(id -> id.equals(ValidationUtil.parseRoundId(id).toString()))
+                .map(ValidationUtil::parseRoundId)
+                .toList();
+    }
+
+    @Override
     public synchronized Round getRound(UUID roundId) {
         Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED);
-
-        List<String> lines = StorageFileUtil.readLines(directory.resolve(roundId + ".txt"));
+        Path file = directory.resolve(roundId + ".txt");
+        List<String> lines = StorageFileUtil.readLines(file);
 
         if (lines.isEmpty()) {
             throw new RecordReadException(ErrorMessage.EMPTY_ROUND_RECORD.formatted(roundId));
@@ -50,6 +59,7 @@ public class RoundRepositoryImpl implements RoundRepository {
     @Override
     public synchronized void saveMove(UUID roundId, Move move) {
         Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED);
+        Path file = directory.resolve(roundId + ".txt");
 
         List<Move> moves;
         List<String> lines;
@@ -68,7 +78,7 @@ public class RoundRepositoryImpl implements RoundRepository {
             throw new RecordWriteException(ErrorMessage.INVALID_MOVE_RECORD.formatted(roundId), exception);
         }
 
-        StorageFileUtil.writeLines(directory.resolve(roundId + ".txt"), lines);
+        StorageFileUtil.writeLines(file, lines);
     }
 
     private Move parseMove(String line) {
@@ -84,7 +94,8 @@ public class RoundRepositoryImpl implements RoundRepository {
             throw new IllegalArgumentException(ErrorMessage.INVALID_STORED_USERNAME);
         }
 
-        return new Move(playerId, MoveSymbol.valueOf(fields[1]), Integer.parseInt(fields[2]), DateTimeFormat.parse(fields[3]));
+        Move move = new Move(playerId, MoveSymbol.valueOf(fields[1]), Integer.parseInt(fields[2]), DateTimeFormat.parse(fields[3]));
+        return move;
     }
 
     private String formatMove(Move move) {
