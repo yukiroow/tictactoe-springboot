@@ -6,12 +6,14 @@ import com.svi.tictactoespring.exceptions.RecordReadException;
 import com.svi.tictactoespring.exceptions.RecordWriteException;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,8 +28,12 @@ public final class StorageFileUtil {
             List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
             return new ArrayList<>(lines);
         } catch (NoSuchFileException exception) {
+            if (!Files.isDirectory(file.getParent())) {
+                throw new RecordReadException(ErrorMessage.RECORD_READ_FAILED.formatted(file), exception);
+            }
+
             throw new RecordNotFoundException(ErrorMessage.RECORD_FILE_NOT_FOUND.formatted(file));
-        } catch (IOException exception) {
+        } catch (IOException | SecurityException exception) {
             throw new RecordReadException(ErrorMessage.RECORD_READ_FAILED.formatted(file), exception);
         }
     }
@@ -48,14 +54,20 @@ public final class StorageFileUtil {
         Pattern pattern = Pattern.compile(validationPattern);
 
         try (var files = Files.list(directory)) {
-            return files.filter(Files::isRegularFile)
-                    .map(file -> file.getFileName().toString())
-                    .filter(name -> name.endsWith(".txt"))
-                    .map(name -> name.substring(0, name.length() - 4))
-                    .filter(id -> pattern.matcher(id).matches())
-                    .sorted()
-                    .toList();
-        } catch (IOException exception) {
+            List<String> ids = new ArrayList<>();
+            for (Path file : files.toList()) {
+                String name = file.getFileName().toString();
+                if (name.endsWith(".txt")) {
+                    String id = name.substring(0, name.length() - 4);
+                    if (pattern.matcher(id).matches() && Files.readAttributes(file, BasicFileAttributes.class).isRegularFile()) {
+                        ids.add(id);
+                    }
+                }
+            }
+
+            ids.sort(String::compareTo);
+            return ids;
+        } catch (IOException | UncheckedIOException | SecurityException exception) {
             throw new RecordReadException(ErrorMessage.RECORDS_LIST_FAILED.formatted(directory), exception);
         }
     }
@@ -63,7 +75,6 @@ public final class StorageFileUtil {
     public static void writeLines(Path file, List<String> lines) {
         try {
             Path temporary = Files.createTempFile(file.getParent(), ".textdb-", ".tmp");
-
             try {
                 Files.write(temporary, lines, StandardCharsets.UTF_8);
                 try {
@@ -74,7 +85,7 @@ public final class StorageFileUtil {
             } finally {
                 Files.deleteIfExists(temporary);
             }
-        } catch (IOException exception) {
+        } catch (IOException | SecurityException exception) {
             throw new RecordWriteException(ErrorMessage.RECORD_WRITE_FAILED.formatted(file), exception);
         }
     }
