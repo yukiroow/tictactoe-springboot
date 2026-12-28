@@ -17,7 +17,7 @@ public final class ErrorMessage {
     public static final String INVALID_ROUND_UUID = "Invalid round UUID.";
     public static final String RECORD_FILE_NOT_FOUND = "Record not found: %s";
     public static final String RECORD_READ_FAILED = "Could not read record: %s";
-    public static final String INVALID_RECORD_VALUES = "Invalid association record: %s";
+    public static final String INVALID_RECORD_VALUES = "Invalid comma-separated record: %s";
     public static final String RECORDS_LIST_FAILED = "Could not list records: %s";
     public static final String RECORD_WRITE_FAILED = "Could not write record: %s";
     public static final String LOBBY_NOT_FOUND = "Lobby not found: %s";
