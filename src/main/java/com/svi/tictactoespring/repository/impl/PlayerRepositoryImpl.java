@@ -1,0 +1,66 @@
+package com.svi.tictactoespring.repository.impl;
+
+import com.svi.tictactoespring.constant.ErrorMessage;
+import com.svi.tictactoespring.config.StorageConfig;
+import com.svi.tictactoespring.constant.ValidationPattern;
+import com.svi.tictactoespring.exceptions.RecordNotFoundException;
+import com.svi.tictactoespring.exceptions.RecordReadException;
+import com.svi.tictactoespring.model.Player;
+import com.svi.tictactoespring.repository.PlayerRepository;
+import com.svi.tictactoespring.util.StorageFileUtil;
+import com.svi.tictactoespring.util.ValidationUtil;
+import org.springframework.stereotype.Repository;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class PlayerRepositoryImpl implements PlayerRepository {
+    private final Path directory;
+
+    public PlayerRepositoryImpl(StorageConfig storageConfig) {
+        directory = storageConfig.getPlayersPath();
+    }
+
+    @Override
+    public synchronized Player getPlayer(String username) {
+        String playerId = ValidationUtil.normalizeUsername(username);
+        List<String> lobbies = StorageFileUtil.readValues(directory.resolve(playerId + ".txt"));
+
+        try {
+            lobbies.forEach(ValidationUtil::validateLobbyCode);
+        } catch (IllegalArgumentException exception) {
+            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.formatted(playerId), exception);
+        }
+
+        return new Player(playerId, lobbies);
+    }
+
+    @Override
+    public synchronized List<Player> getPlayers() {
+        return StorageFileUtil.listIds(directory, ValidationPattern.USERNAME).stream()
+                .filter(id -> id.equals(ValidationUtil.normalizeUsername(id)))
+                .map(this::getPlayer)
+                .toList();
+    }
+
+    @Override
+    public synchronized void savePlayerLobby(String username, String lobbyCode) {
+        String playerId = ValidationUtil.normalizeUsername(username);
+        ValidationUtil.validateLobbyCode(lobbyCode);
+
+        List<String> lobbies;
+
+        try {
+            lobbies = getPlayer(playerId).getLobbies();
+        } catch (RecordNotFoundException exception) {
+            lobbies = new ArrayList<>();
+        }
+
+        if (!lobbies.contains(lobbyCode)) {
+            lobbies.add(lobbyCode);
+            StorageFileUtil.writeLines(directory.resolve(playerId + ".txt"), List.of(String.join(",", lobbies)));
+        }
+    }
+}
