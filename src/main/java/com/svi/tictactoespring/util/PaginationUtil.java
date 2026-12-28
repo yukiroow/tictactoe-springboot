@@ -15,12 +15,9 @@ public final class PaginationUtil {
     }
 
     public static <T> ApiResponse<List<T>> paginate(List<T> items, Integer page, Integer limit) {
+        validate(page, limit);
         int requestedPage = page == null ? DEFAULT_PAGE : page;
         int requestedLimit = limit == null ? DEFAULT_LIMIT : limit;
-
-        if (requestedPage < 1 || requestedLimit < 1) {
-            throw new InvalidRequestException(ErrorMessage.INVALID_PAGINATION);
-        }
 
         int total = items.size();
         long from = (long) (requestedPage - 1) * requestedLimit;
@@ -35,5 +32,11 @@ public final class PaginationUtil {
         List<T> result = new ArrayList<>(items.subList((int) from, (int) to));
         ApiResponse<List<T>> response = new ApiResponse<>(result, "Records found.", requestedPage, total);
         return response;
+    }
+
+    public static void validate(Integer page, Integer limit) {
+        if ((page != null && page < 1) || (limit != null && limit < 1)) {
+            throw new InvalidRequestException(ErrorMessage.INVALID_PAGINATION);
+        }
     }
 }
