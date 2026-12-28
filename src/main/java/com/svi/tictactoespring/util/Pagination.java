@@ -1,6 +1,7 @@
 package com.svi.tictactoespring.util;
 
 import com.svi.tictactoespring.dto.common.ApiResponse;
+import com.svi.tictactoespring.exceptions.InvalidRequestException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,7 @@ public final class Pagination {
         int requestedLimit = limit == null ? DEFAULT_LIMIT : limit;
 
         if (requestedPage < 1 || requestedLimit < 1) {
-            throw new IllegalArgumentException("Page and limit must be at least 1.");
+            throw new InvalidRequestException("Page and limit must be at least 1.");
         }
 
         int total = items.size();

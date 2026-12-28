@@ -1,5 +1,6 @@
 package com.svi.tictactoespring.config;
 
+import com.svi.tictactoespring.constant.ErrorMessage;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -53,7 +54,7 @@ public class CorsConfig {
             protected void rejectRequest(ServerHttpResponse response) throws IOException {
                 response.setStatusCode(HttpStatus.FORBIDDEN);
                 response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-                response.getBody().write("{\"msg\":\"Origin not allowed.\"}".getBytes(StandardCharsets.UTF_8));
+                response.getBody().write(("{\"msg\":\"" + ErrorMessage.CORS_ORIGIN_NOT_ALLOWED + "\"}").getBytes(StandardCharsets.UTF_8));
                 response.flush();
             }
         });
