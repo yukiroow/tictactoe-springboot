@@ -33,7 +33,9 @@ public class HttpExceptionMapper extends ResponseEntityExceptionHandler {
         responseHeaders.putAll(headers);
         responseHeaders.setContentType(MediaType.APPLICATION_JSON);
 
-        return new ResponseEntity<>(new ErrorResponse(message), responseHeaders, statusCode);
+        ErrorResponse error = new ErrorResponse(message);
+
+        return new ResponseEntity<>(error, responseHeaders, statusCode);
     }
 
 }

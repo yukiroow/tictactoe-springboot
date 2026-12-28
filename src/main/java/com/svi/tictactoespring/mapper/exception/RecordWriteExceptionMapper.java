@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class RecordWriteExceptionMapper {
     @ExceptionHandler(RecordWriteException.class)
     public ResponseEntity<ErrorResponse> toResponse(RecordWriteException exception) {
+        ErrorResponse response = new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION);
+
         return ResponseEntity.internalServerError()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION));
+                .body(response);
     }
 }

@@ -1,5 +1,6 @@
 package com.svi.tictactoespring.util;
 
+import com.svi.tictactoespring.constant.ErrorMessage;
 import com.svi.tictactoespring.constant.ValidationPattern;
 import com.svi.tictactoespring.exceptions.InvalidRequestException;
 
@@ -17,7 +18,7 @@ public final class ValidationUtil {
 
     public static String normalizeUsername(String username) {
         if (username == null || !USERNAME.matcher(username).matches()) {
-            throw new InvalidRequestException("Invalid username.");
+            throw new InvalidRequestException(ErrorMessage.INVALID_USERNAME);
         }
 
         return username.toLowerCase(Locale.ROOT);
@@ -25,7 +26,7 @@ public final class ValidationUtil {
 
     public static String validateLobbyCode(String lobbyCode) {
         if (lobbyCode == null || !LOBBY_CODE.matcher(lobbyCode).matches()) {
-            throw new InvalidRequestException("Invalid lobby code.");
+            throw new InvalidRequestException(ErrorMessage.INVALID_LOBBY_CODE);
         }
 
         return lobbyCode;
@@ -33,7 +34,7 @@ public final class ValidationUtil {
 
     public static UUID parseRoundId(String roundId) {
         if (roundId == null || !ROUND_ID.matcher(roundId).matches()) {
-            throw new InvalidRequestException("Invalid round UUID.");
+            throw new InvalidRequestException(ErrorMessage.INVALID_ROUND_UUID);
         }
 
         return UUID.fromString(roundId);

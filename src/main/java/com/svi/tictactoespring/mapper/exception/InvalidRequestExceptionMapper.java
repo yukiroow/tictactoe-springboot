@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class InvalidRequestExceptionMapper {
     @ExceptionHandler({InvalidRequestException.class, ConstraintViolationException.class})
     public ResponseEntity<ErrorResponse> toResponse() {
+        ErrorResponse response = new ErrorResponse(ErrorMessage.RECORD_COULD_NOT_BE_SAVED);
+
         return ResponseEntity.badRequest()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(new ErrorResponse(ErrorMessage.RECORD_COULD_NOT_BE_SAVED));
+                .body(response);
     }
 }

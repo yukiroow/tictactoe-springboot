@@ -1,5 +1,6 @@
 package com.svi.tictactoespring.config;
 
+import com.svi.tictactoespring.constant.ErrorMessage;
 import jakarta.servlet.ServletContext;
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.DeploymentException;
@@ -72,7 +73,7 @@ public class PayaraStompEndpointRegistrar implements SmartInitializingSingleton 
         try {
             serverContainer.addEndpoint(endpointConfig);
         } catch (DeploymentException exception) {
-            throw new IllegalStateException("Could not register the Payara STOMP endpoint", exception);
+            throw new IllegalStateException(ErrorMessage.PAYARA_STOMP_REGISTRATION_FAILED, exception);
         }
     }
 
