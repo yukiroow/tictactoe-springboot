@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -42,6 +43,9 @@ public class LobbyRepositoryImpl implements LobbyRepository {
         List<String> values = StorageFileUtil.readValues(directory.resolve(lobbyCode + ".txt"));
         try {
             List<UUID> rounds = new ArrayList<>(values.stream().map(ValidationUtil::parseRoundId).toList());
+            if (new HashSet<>(rounds).size() != rounds.size()) {
+                throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.formatted(lobbyCode));
+            }
             return new Lobby(lobbyCode, rounds);
         } catch (IllegalArgumentException exception) {
             throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.formatted(lobbyCode), exception);
@@ -57,6 +61,7 @@ public class LobbyRepositoryImpl implements LobbyRepository {
     public synchronized void saveLobbyRound(String lobbyCode, UUID roundId) {
         ValidationUtil.validateLobbyCode(lobbyCode);
         Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED);
+        Path file = directory.resolve(lobbyCode + ".txt");
 
         if (getLobbyCodes().stream().anyMatch(code -> code.equalsIgnoreCase(lobbyCode) && !code.equals(lobbyCode))) {
             throw new RecordWriteException(ErrorMessage.LOBBY_CODE_CONFLICT.formatted(lobbyCode));
@@ -72,7 +77,7 @@ public class LobbyRepositoryImpl implements LobbyRepository {
         if (!rounds.contains(roundId)) {
             rounds.add(roundId);
             String associations = String.join(",", rounds.stream().map(UUID::toString).toList());
-            StorageFileUtil.writeLines(directory.resolve(lobbyCode + ".txt"), List.of(associations));
+            StorageFileUtil.writeLines(file, List.of(associations));
         }
     }
 }
