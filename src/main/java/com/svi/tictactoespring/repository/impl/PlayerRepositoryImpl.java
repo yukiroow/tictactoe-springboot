@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 @Repository
@@ -26,12 +27,17 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     @Override
     public synchronized Player getPlayer(String username) {
         String playerId = ValidationUtil.normalizeUsername(username);
-        List<String> lobbies = StorageFileUtil.readValues(directory.resolve(playerId + ".txt"));
+        Path file = directory.resolve(playerId + ".txt");
+        List<String> lobbies = StorageFileUtil.readValues(file);
 
         try {
             lobbies.forEach(ValidationUtil::validateLobbyCode);
         } catch (IllegalArgumentException exception) {
             throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.formatted(playerId), exception);
+        }
+
+        if (new HashSet<>(lobbies).size() != lobbies.size()) {
+            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.formatted(playerId));
         }
 
         return new Player(playerId, lobbies);
@@ -49,9 +55,9 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     public synchronized void savePlayerLobby(String username, String lobbyCode) {
         String playerId = ValidationUtil.normalizeUsername(username);
         ValidationUtil.validateLobbyCode(lobbyCode);
+        Path file = directory.resolve(playerId + ".txt");
 
         List<String> lobbies;
-
         try {
             lobbies = getPlayer(playerId).getLobbies();
         } catch (RecordNotFoundException exception) {
@@ -60,7 +66,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
 
         if (!lobbies.contains(lobbyCode)) {
             lobbies.add(lobbyCode);
-            StorageFileUtil.writeLines(directory.resolve(playerId + ".txt"), List.of(String.join(",", lobbies)));
+            StorageFileUtil.writeLines(file, List.of(String.join(",", lobbies)));
         }
     }
 }
