@@ -1,0 +1,397 @@
+{
+  "info": {
+    "name": "XOxO Spring API",
+    "description": "Runnable REST checks for health and persisted history. Set baseUrl to the deployed API base, including the application context and /api/v1. The default targets local Payara at http://localhost:8080/tictactoe-springboot/api/v1. Detail requests use values discovered by the list requests when records exist; a missing-record response is accepted when the textdb has no matching history.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/tictactoe-springboot/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "yukiroow",
+      "type": "string"
+    },
+    {
+      "key": "lobbyCode",
+      "value": "A1B2C3",
+      "type": "string"
+    },
+    {
+      "key": "roundId",
+      "value": "cccccccc-0000-4000-8000-000000000003",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET health",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('returns the health response', function () { pm.expect(pm.response.json().msg).to.eql('OK'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "item": [
+        {
+          "name": "GET players",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/players?page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 200 with paginated identifier data', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.list).to.be.an('array');",
+                  "  pm.expect(body.msg).to.eql('Records found.');",
+                  "  pm.expect(body.page).to.eql(1);",
+                  "  pm.expect(body.total).to.be.a('number');",
+                  "  body.list.forEach(function (username) { pm.expect(username).to.be.a('string'); });",
+                  "  if (body.list.length > 0) pm.collectionVariables.set('username', body.list[0]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET player lobbies",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/players/{{username}}/lobbies?page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns player lobbies or 404 when the username has no record', function () {",
+                  "  pm.expect([200, 404]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.list).to.be.an('array');",
+                  "    pm.expect(body.msg).to.eql('Records found.');",
+                  "    body.list.forEach(function (lobbyCode) { pm.expect(lobbyCode).to.be.a('string'); });",
+                  "  } else { pm.expect(pm.response.json().msg).to.be.a('string'); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET lobbies",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/lobbies?page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns recorded lobby codes', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.list).to.be.an('array');",
+                  "  pm.expect(body.msg).to.eql('Records found.');",
+                  "  body.list.forEach(function (lobbyCode) { pm.expect(lobbyCode).to.be.a('string'); });",
+                  "  if (body.list.length > 0) pm.collectionVariables.set('lobbyCode', body.list[0]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET lobby rounds",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/lobbies/{{lobbyCode}}/rounds?page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns lobby rounds or 404 when the lobby has no history', function () {",
+                  "  pm.expect([200, 404]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.list).to.be.an('array');",
+                  "    pm.expect(body.msg).to.eql('Records found.');",
+                  "    body.list.forEach(function (roundId) { pm.expect(roundId).to.be.a('string'); });",
+                  "    if (body.list.length > 0) pm.collectionVariables.set('roundId', body.list[0]);",
+                  "  } else { pm.expect(pm.response.json().msg).to.be.a('string'); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET round moves",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/rounds/{{roundId}}?page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns round moves or 404 when no round record exists', function () {",
+                  "  pm.expect([200, 404]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.list).to.be.an('array');",
+                  "    pm.expect(body.msg).to.eql('Records found.');",
+                  "    body.list.forEach(function (move) {",
+                  "      pm.expect(move).to.have.all.keys('playerid', 'symbol', 'location', 'datesave');",
+                  "      pm.expect(move.playerid).to.be.a('string');",
+                  "      pm.expect(['X', 'O']).to.include(move.symbol);",
+                  "      pm.expect(move.location).to.be.within(0, 8);",
+                  "      pm.expect(move.datesave).to.match(/^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/);",
+                  "    });",
+                  "  } else { pm.expect(pm.response.json().msg).to.be.a('string'); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation and error responses",
+      "item": [
+        {
+          "name": "GET players with invalid pagination",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/players?page=0&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 400 with a JSON error', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET players beyond the last page",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/players?page=999999&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns an empty page and preserves the total', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.list).to.be.an('array').that.is.empty;",
+                  "  pm.expect(body.page).to.eql(999999);",
+                  "  pm.expect(body.total).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET invalid username lobbies",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/players/bad.name/lobbies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects malformed username with HTTP 400', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET missing player lobbies",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/players/postman_missing_8f31/lobbies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 404 for a missing player', function () { pm.response.to.have.status(404); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET invalid lobby rounds",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/lobbies/ABC/rounds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects malformed lobby code with HTTP 400', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET missing lobby rounds",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/lobbies/Z9Z9Z9/rounds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 404 for a missing lobby', function () { pm.response.to.have.status(404); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET invalid round id",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/rounds/not-a-uuid"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects malformed UUID with HTTP 400', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET missing round",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": "{{baseUrl}}/rounds/ffffffff-ffff-4fff-8fff-ffffffffffff"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 404 for an unrecorded round', function () { pm.response.to.have.status(404); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET players with unsupported Accept",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "text/plain" } ],
+            "url": "{{baseUrl}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns HTTP 406 with a JSON error', function () { pm.response.to.have.status(406); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
