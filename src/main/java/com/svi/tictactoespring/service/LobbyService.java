@@ -2,6 +2,8 @@ package com.svi.tictactoespring.service;
 
 import com.svi.tictactoespring.dto.response.JoinLobbyResponse;
 import com.svi.tictactoespring.dto.response.LeaveLobbyResponse;
+import com.svi.tictactoespring.dto.websocket.state.LobbySnapshot;
+import com.svi.tictactoespring.enums.ReadySignal;
 import com.svi.tictactoespring.model.live.LiveLobby;
 
 import java.util.Optional;
@@ -12,6 +14,8 @@ public interface LobbyService {
     JoinLobbyResponse joinLobby(String lobbyCode, String playerId);
 
     LeaveLobbyResponse leaveLobby(String lobbyCode, String playerId);
+
+    LobbySnapshot readyLobby(String lobbyCode, String playerId, ReadySignal readySignal);
 
     Optional<LiveLobby> findLiveLobby(String lobbyCode);
 }

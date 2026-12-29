@@ -6,10 +6,14 @@ import com.svi.tictactoespring.dto.response.LeaveLobbyResponse;
 import com.svi.tictactoespring.enums.LobbyState;
 import com.svi.tictactoespring.enums.PlayerRole;
 import com.svi.tictactoespring.enums.PlayerSlot;
+import com.svi.tictactoespring.enums.MoveSymbol;
+import com.svi.tictactoespring.enums.ReadySignal;
 import com.svi.tictactoespring.exceptions.InvalidRequestException;
 import com.svi.tictactoespring.exceptions.RecordNotFoundException;
 import com.svi.tictactoespring.model.live.LiveLobby;
+import com.svi.tictactoespring.model.live.LiveRound;
 import com.svi.tictactoespring.model.live.LobbyMember;
+import com.svi.tictactoespring.dto.websocket.state.LobbySnapshot;
 import com.svi.tictactoespring.mapper.response.LobbySnapshotMapper;
 import com.svi.tictactoespring.repository.LobbyRepository;
 import com.svi.tictactoespring.service.LobbyService;
@@ -18,7 +22,10 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.util.Locale;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -101,6 +108,42 @@ public class LobbyServiceImpl implements LobbyService {
                 throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
             }
             return new LeaveLobbyResponse(lobby.getLobbyCode(), normalizedPlayerId, false);
+        }
+    }
+
+    @Override
+    public LobbySnapshot readyLobby(String lobbyCode, String playerId, ReadySignal readySignal) {
+        LiveLobby lobby = requireLiveLobby(lobbyCode);
+        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
+
+        synchronized (lobby) {
+            ensureOpen(lobby);
+            LobbyMember member = findMember(lobby, normalizedPlayerId);
+            if (member == null || member.getRole() != PlayerRole.PLAYER) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+            }
+            if (readySignal != ReadySignal.READY_TO_PLAY) {
+                throw new InvalidRequestException(ErrorMessage.INVALID_READY_SIGNAL);
+            }
+            if (member.isReady()) {
+                return lobbySnapshotMapper.toSnapshot(lobby);
+            }
+            if (lobby.getState() != LobbyState.WAITING && lobby.getState() != LobbyState.READY) {
+                throw new InvalidRequestException(ErrorMessage.LOBBY_NOT_READY);
+            }
+
+            member.setReady(true);
+            LobbyMember secondPlayer = lobby.getSecondPlayer();
+            if (secondPlayer != null && lobby.getCreator().isReady() && secondPlayer.isReady()
+                    && lobby.getActiveRound() == null) {
+                Map<String, MoveSymbol> playerSymbols = new LinkedHashMap<>();
+                playerSymbols.put(lobby.getCreator().getPlayerId(), MoveSymbol.X);
+                playerSymbols.put(secondPlayer.getPlayerId(), MoveSymbol.O);
+                lobby.setActiveRound(new LiveRound(UUID.randomUUID(), playerSymbols));
+                lobby.setState(LobbyState.PLAYING);
+            }
+
+            return lobbySnapshotMapper.toSnapshot(lobby);
         }
     }
 

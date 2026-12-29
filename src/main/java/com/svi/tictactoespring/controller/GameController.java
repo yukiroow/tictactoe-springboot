@@ -4,9 +4,11 @@ import com.svi.tictactoespring.dto.request.CreateLobbyRequest;
 import com.svi.tictactoespring.dto.request.CreatePlayerRequest;
 import com.svi.tictactoespring.dto.request.JoinLobbyRequest;
 import com.svi.tictactoespring.dto.request.LeaveLobbyRequest;
+import com.svi.tictactoespring.dto.request.ReadyLobbyRequest;
 import com.svi.tictactoespring.dto.response.CreateLobbyResponse;
 import com.svi.tictactoespring.dto.response.JoinLobbyResponse;
 import com.svi.tictactoespring.dto.response.LeaveLobbyResponse;
+import com.svi.tictactoespring.dto.websocket.state.LobbySnapshot;
 import com.svi.tictactoespring.service.LobbyService;
 import com.svi.tictactoespring.service.PlayerService;
 import jakarta.validation.Valid;
@@ -62,6 +64,20 @@ public class GameController {
             @Valid @RequestBody LeaveLobbyRequest request
     ) {
         LeaveLobbyResponse response = liveLobbyService.leaveLobby(lobbycode, request.getPlayerId());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(path = "/lobby/{lobbycode}/ready", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LobbySnapshot> readyLobby(
+            @PathVariable String lobbycode,
+            @Valid @RequestBody ReadyLobbyRequest request
+    ) {
+        LobbySnapshot response = liveLobbyService.readyLobby(
+                lobbycode,
+                request.getPlayerId(),
+                request.getType()
+        );
         return ResponseEntity.ok(response);
     }
 }
