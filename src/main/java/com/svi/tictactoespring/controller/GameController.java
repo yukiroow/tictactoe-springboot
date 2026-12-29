@@ -2,13 +2,18 @@ package com.svi.tictactoespring.controller;
 
 import com.svi.tictactoespring.dto.request.CreateLobbyRequest;
 import com.svi.tictactoespring.dto.request.CreatePlayerRequest;
+import com.svi.tictactoespring.dto.request.JoinLobbyRequest;
+import com.svi.tictactoespring.dto.request.LeaveLobbyRequest;
 import com.svi.tictactoespring.dto.response.CreateLobbyResponse;
+import com.svi.tictactoespring.dto.response.JoinLobbyResponse;
+import com.svi.tictactoespring.dto.response.LeaveLobbyResponse;
 import com.svi.tictactoespring.service.LobbyService;
 import com.svi.tictactoespring.service.PlayerService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,5 +43,25 @@ public class GameController {
     public ResponseEntity<Void> createPlayer(@Valid @RequestBody CreatePlayerRequest request) {
         boolean created = playerService.createPlayerIfAbsent(request.getUsername());
         return ResponseEntity.status(created ? 201 : 200).build();
+    }
+
+    @PostMapping(path = "/lobby/{lobbycode}/join", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<JoinLobbyResponse> joinLobby(
+            @PathVariable String lobbycode,
+            @Valid @RequestBody JoinLobbyRequest request
+    ) {
+        JoinLobbyResponse response = liveLobbyService.joinLobby(lobbycode, request.getPlayerId());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(path = "/lobby/{lobbycode}/leave", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LeaveLobbyResponse> leaveLobby(
+            @PathVariable String lobbycode,
+            @Valid @RequestBody LeaveLobbyRequest request
+    ) {
+        LeaveLobbyResponse response = liveLobbyService.leaveLobby(lobbycode, request.getPlayerId());
+        return ResponseEntity.ok(response);
     }
 }

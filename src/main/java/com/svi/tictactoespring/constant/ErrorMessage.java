@@ -21,6 +21,7 @@ public final class ErrorMessage {
     public static final String RECORDS_LIST_FAILED = "Could not list records: %s";
     public static final String RECORD_WRITE_FAILED = "Could not write record: %s";
     public static final String LOBBY_NOT_FOUND = "Lobby not found: %s";
+    public static final String PLAYER_NOT_IN_LOBBY = "Player is not a member of this lobby.";
     public static final String INVALID_LOBBY_RECORD = "Invalid lobby record: %s";
     public static final String ROUND_ID_REQUIRED = "Round ID is required.";
     public static final String LOBBY_CODE_CONFLICT = "Lobby code conflicts with an existing record: %s";

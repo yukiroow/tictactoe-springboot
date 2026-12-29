@@ -1,6 +1,16 @@
 package com.svi.tictactoespring.service.impl;
 
+import com.svi.tictactoespring.constant.ErrorMessage;
+import com.svi.tictactoespring.dto.response.JoinLobbyResponse;
+import com.svi.tictactoespring.dto.response.LeaveLobbyResponse;
+import com.svi.tictactoespring.enums.LobbyState;
+import com.svi.tictactoespring.enums.PlayerRole;
+import com.svi.tictactoespring.enums.PlayerSlot;
+import com.svi.tictactoespring.exceptions.InvalidRequestException;
+import com.svi.tictactoespring.exceptions.RecordNotFoundException;
 import com.svi.tictactoespring.model.live.LiveLobby;
+import com.svi.tictactoespring.model.live.LobbyMember;
+import com.svi.tictactoespring.mapper.response.LobbySnapshotMapper;
 import com.svi.tictactoespring.repository.LobbyRepository;
 import com.svi.tictactoespring.service.LobbyService;
 import com.svi.tictactoespring.util.ValidationUtil;
@@ -18,11 +28,13 @@ public class LobbyServiceImpl implements LobbyService {
     private static final int CODE_LENGTH = 6;
 
     private final LobbyRepository lobbyRepository;
+    private final LobbySnapshotMapper lobbySnapshotMapper;
     private final SecureRandom random = new SecureRandom();
     private final ConcurrentMap<String, LiveLobby> liveLobbies = new ConcurrentHashMap<>();
 
-    public LobbyServiceImpl(LobbyRepository lobbyRepository) {
+    public LobbyServiceImpl(LobbyRepository lobbyRepository, LobbySnapshotMapper lobbySnapshotMapper) {
         this.lobbyRepository = lobbyRepository;
+        this.lobbySnapshotMapper = lobbySnapshotMapper;
     }
 
     @Override
@@ -42,11 +54,85 @@ public class LobbyServiceImpl implements LobbyService {
     }
 
     @Override
+    public JoinLobbyResponse joinLobby(String lobbyCode, String playerId) {
+        LiveLobby lobby = requireLiveLobby(lobbyCode);
+        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
+
+        synchronized (lobby) {
+            ensureOpen(lobby);
+            LobbyMember member = findMember(lobby, normalizedPlayerId);
+            if (member == null) {
+                if (lobby.getSecondPlayer() == null) {
+                    member = new LobbyMember(normalizedPlayerId, PlayerRole.PLAYER, PlayerSlot.SECOND_PLAYER);
+                    lobby.setSecondPlayer(member);
+                    lobby.setState(LobbyState.READY);
+                } else {
+                    member = new LobbyMember(normalizedPlayerId, PlayerRole.SPECTATOR, null);
+                    lobby.getSpectators().put(normalizedPlayerId, member);
+                }
+            }
+
+            return new JoinLobbyResponse(
+                    normalizedPlayerId,
+                    member.getRole(),
+                    member.getSlot(),
+                    lobbySnapshotMapper.toSnapshot(lobby)
+            );
+        }
+    }
+
+    @Override
+    public LeaveLobbyResponse leaveLobby(String lobbyCode, String playerId) {
+        LiveLobby lobby = requireLiveLobby(lobbyCode);
+        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
+
+        synchronized (lobby) {
+            ensureOpen(lobby);
+            boolean closesLobby = lobby.getCreator().getPlayerId().equals(normalizedPlayerId)
+                    || (lobby.getSecondPlayer() != null
+                    && lobby.getSecondPlayer().getPlayerId().equals(normalizedPlayerId));
+            if (closesLobby) {
+                lobby.setState(LobbyState.CLOSED);
+                liveLobbies.remove(lobby.getLobbyCode().toLowerCase(), lobby);
+                return new LeaveLobbyResponse(lobby.getLobbyCode(), normalizedPlayerId, true);
+            }
+
+            if (lobby.getSpectators().remove(normalizedPlayerId) == null) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+            }
+            return new LeaveLobbyResponse(lobby.getLobbyCode(), normalizedPlayerId, false);
+        }
+    }
+
+    @Override
     public Optional<LiveLobby> findLiveLobby(String lobbyCode) {
         if (lobbyCode == null) {
             return Optional.empty();
         }
         return Optional.ofNullable(liveLobbies.get(lobbyCode.toLowerCase()));
+    }
+
+    private LiveLobby requireLiveLobby(String lobbyCode) {
+        String validatedLobbyCode = ValidationUtil.validateLobbyCode(lobbyCode);
+        return findLiveLobby(validatedLobbyCode)
+                .orElseThrow(() -> new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.formatted(lobbyCode)));
+    }
+
+    private void ensureOpen(LiveLobby lobby) {
+        if (lobby.getState() == LobbyState.CLOSED) {
+            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.formatted(lobby.getLobbyCode()));
+        }
+    }
+
+    private LobbyMember findMember(LiveLobby lobby, String playerId) {
+        if (lobby.getCreator().getPlayerId().equals(playerId)) {
+            return lobby.getCreator();
+        }
+        LobbyMember secondPlayer = lobby.getSecondPlayer();
+        if (secondPlayer != null && secondPlayer.getPlayerId().equals(playerId)) {
+            return secondPlayer;
+        }
+        return lobby.getSpectators().get(playerId);
     }
 
     private boolean isCodeInUse(String lobbyCode) {
