@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public final class DateTimeFormat {
     public static final String PATTERN = "uuuu-MM-dd HH:mm:ss";
 
-    private static final DateTimeFormatter RECORD_FORMATTER = DateTimeFormatter.ofPattern(PATTERN, Locale.ROOT)
+    private static final DateTimeFormatter RECORD_FORMATTER = DateTimeFormatter.ofPattern(PATTERN)
             .withResolverStyle(ResolverStyle.STRICT);
     private static final Pattern DATE_SAVE = Pattern.compile(ValidationPattern.DATE_SAVE);
 

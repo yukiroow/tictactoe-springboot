@@ -21,7 +21,7 @@ public final class ValidationUtil {
             throw new InvalidRequestException(ErrorMessage.INVALID_USERNAME);
         }
 
-        return username.toLowerCase(Locale.ROOT);
+        return username.toLowerCase();
     }
 
     public static String validateLobbyCode(String lobbyCode) {
