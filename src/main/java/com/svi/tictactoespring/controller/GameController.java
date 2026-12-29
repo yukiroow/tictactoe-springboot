@@ -5,6 +5,7 @@ import com.svi.tictactoespring.dto.request.CreatePlayerRequest;
 import com.svi.tictactoespring.dto.request.JoinLobbyRequest;
 import com.svi.tictactoespring.dto.request.LeaveLobbyRequest;
 import com.svi.tictactoespring.dto.request.MoveLobbyRequest;
+import com.svi.tictactoespring.dto.request.LobbyVoteRequest;
 import com.svi.tictactoespring.dto.request.ReadyLobbyRequest;
 import com.svi.tictactoespring.dto.response.CreateLobbyResponse;
 import com.svi.tictactoespring.dto.response.JoinLobbyResponse;
@@ -94,6 +95,26 @@ public class GameController {
                 request.getRoundId(),
                 request.getLocation()
         );
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(path = "/lobby/{lobbycode}/play-again", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LobbySnapshot> votePlayAgain(
+            @PathVariable String lobbycode,
+            @Valid @RequestBody LobbyVoteRequest request
+    ) {
+        LobbySnapshot response = liveLobbyService.votePlayAgain(lobbycode, request.getPlayerId());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(path = "/lobby/{lobbycode}/end", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LobbySnapshot> voteEndLobby(
+            @PathVariable String lobbycode,
+            @Valid @RequestBody LobbyVoteRequest request
+    ) {
+        LobbySnapshot response = liveLobbyService.voteEndLobby(lobbycode, request.getPlayerId());
         return ResponseEntity.ok(response);
     }
 }

@@ -241,6 +241,74 @@ public class LobbyServiceImpl implements LobbyService {
     }
 
     @Override
+    public LobbySnapshot votePlayAgain(String lobbyCode, String playerId) {
+        LiveLobby lobby = requireLiveLobby(lobbyCode);
+        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
+
+        synchronized (lobby) {
+            ensureOpen(lobby);
+            LobbyMember member = findMember(lobby, normalizedPlayerId);
+            if (member == null || member.getRole() != PlayerRole.PLAYER) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+            }
+            if (lobby.getState() != LobbyState.ROUND_ENDED
+                    || lobby.getActiveRound() == null
+                    || lobby.getActiveRound().getState() != RoundState.COMPLETED) {
+                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ENDED);
+            }
+
+            if (member.isPlayAgainVote()) {
+                return lobbySnapshotMapper.toSnapshot(lobby);
+            }
+            member.setPlayAgainVote(true);
+
+            LobbyMember secondPlayer = lobby.getSecondPlayer();
+            if (lobby.getCreator().isPlayAgainVote() && secondPlayer != null && secondPlayer.isPlayAgainVote()) {
+                lobby.getCreator().setReady(false);
+                secondPlayer.setReady(false);
+                lobby.getCreator().setPlayAgainVote(false);
+                secondPlayer.setPlayAgainVote(false);
+                lobby.getCreator().setEndGameVote(false);
+                secondPlayer.setEndGameVote(false);
+
+                Map<String, MoveSymbol> playerSymbols = new LinkedHashMap<>();
+                playerSymbols.put(lobby.getCreator().getPlayerId(), MoveSymbol.X);
+                playerSymbols.put(secondPlayer.getPlayerId(), MoveSymbol.O);
+                LiveRound nextRound = new LiveRound(UUID.randomUUID(), playerSymbols);
+                lobby.setActiveRound(nextRound);
+                lobby.setState(LobbyState.PLAYING);
+            }
+
+            return lobbySnapshotMapper.toSnapshot(lobby);
+        }
+    }
+
+    @Override
+    public LobbySnapshot voteEndLobby(String lobbyCode, String playerId) {
+        LiveLobby lobby = requireLiveLobby(lobbyCode);
+        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
+
+        synchronized (lobby) {
+            ensureOpen(lobby);
+            LobbyMember member = findMember(lobby, normalizedPlayerId);
+            if (member == null || member.getRole() != PlayerRole.PLAYER) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+            }
+
+            if (!member.isEndGameVote()) {
+                member.setEndGameVote(true);
+            }
+            LobbyMember secondPlayer = lobby.getSecondPlayer();
+            if (lobby.getCreator().isEndGameVote() && secondPlayer != null && secondPlayer.isEndGameVote()) {
+                lobby.setState(LobbyState.CLOSED);
+                liveLobbies.remove(lobby.getLobbyCode().toLowerCase(), lobby);
+            }
+
+            return lobbySnapshotMapper.toSnapshot(lobby);
+        }
+    }
+
+    @Override
     public Optional<LiveLobby> findLiveLobby(String lobbyCode) {
         if (lobbyCode == null) {
             return Optional.empty();

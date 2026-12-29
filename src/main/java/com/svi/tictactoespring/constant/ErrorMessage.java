@@ -28,6 +28,7 @@ public final class ErrorMessage {
     public static final String STALE_ROUND = "Round is not the active round for this lobby.";
     public static final String NOT_PLAYER_TURN = "It is not this player's turn.";
     public static final String CELL_OCCUPIED = "The selected cell is already occupied.";
+    public static final String ROUND_NOT_ENDED = "A rematch vote is only accepted after the round ends.";
     public static final String INVALID_LOBBY_RECORD = "Invalid lobby record: %s";
     public static final String ROUND_ID_REQUIRED = "Round ID is required.";
     public static final String LOBBY_CODE_CONFLICT = "Lobby code conflicts with an existing record: %s";
