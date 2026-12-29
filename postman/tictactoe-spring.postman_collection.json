@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "XOxO Spring API",
-    "description": "Runnable REST checks for health and persisted history. Set baseUrl to the deployed API base, including the application context and /api/v1. The default targets local Payara at http://localhost:8080/tictactoe-springboot/api/v1. Detail requests use values discovered by the list requests when records exist; a missing-record response is accepted when the textdb has no matching history.",
+    "description": "REST endpoint checks for the deployed Tic Tac Toe application. Set baseUrl to the API base ending in /api/v1. REST events are published through STOMP; event connection, trigger steps, and payload expectations are documented in postman/tictactoe-stomp-events.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -24,6 +24,26 @@
       "key": "roundId",
       "value": "cccccccc-0000-4000-8000-000000000003",
       "type": "string"
+    },
+    {
+      "key": "secondUsername",
+      "value": "postman_player2",
+      "type": "string"
+    },
+    {
+      "key": "spectatorUsername",
+      "value": "postman_spectator",
+      "type": "string"
+    },
+    {
+      "key": "leaveUsername",
+      "value": "postman_leaver",
+      "type": "string"
+    },
+    {
+      "key": "leaveLobbyCode",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -35,7 +55,10 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": "{{baseUrl}}/health"
           },
@@ -62,9 +85,12 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
-            "url": "{{baseUrl}}/players?page=1&limit=10"
+            "url": "{{baseUrl}}/history/players?page=1&limit=10"
           },
           "event": [
             {
@@ -92,9 +118,12 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
-            "url": "{{baseUrl}}/players/{{username}}/lobbies?page=1&limit=10"
+            "url": "{{baseUrl}}/history/players/{{username}}/lobbies?page=1&limit=10"
           },
           "event": [
             {
@@ -121,9 +150,12 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
-            "url": "{{baseUrl}}/lobbies?page=1&limit=10"
+            "url": "{{baseUrl}}/history/lobbies?page=1&limit=10"
           },
           "event": [
             {
@@ -149,9 +181,12 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
-            "url": "{{baseUrl}}/lobbies/{{lobbyCode}}/rounds?page=1&limit=10"
+            "url": "{{baseUrl}}/history/lobbies/{{lobbyCode}}/rounds?page=1&limit=10"
           },
           "event": [
             {
@@ -179,9 +214,12 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
-            "url": "{{baseUrl}}/rounds/{{roundId}}?page=1&limit=10"
+            "url": "{{baseUrl}}/history/rounds/{{roundId}}?page=1&limit=10"
           },
           "event": [
             {
@@ -218,8 +256,13 @@
           "name": "GET players with invalid pagination",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/players?page=0&limit=10"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/players?page=0&limit=10"
           },
           "event": [
             {
@@ -237,8 +280,13 @@
           "name": "GET players beyond the last page",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/players?page=999999&limit=10"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/players?page=999999&limit=10"
           },
           "event": [
             {
@@ -262,8 +310,13 @@
           "name": "GET invalid username lobbies",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/players/bad.name/lobbies"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/players/bad.name/lobbies"
           },
           "event": [
             {
@@ -281,8 +334,13 @@
           "name": "GET missing player lobbies",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/players/postman_missing_8f31/lobbies"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/players/postman_missing_8f31/lobbies"
           },
           "event": [
             {
@@ -300,8 +358,13 @@
           "name": "GET invalid lobby rounds",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/lobbies/ABC/rounds"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/lobbies/ABC/rounds"
           },
           "event": [
             {
@@ -319,8 +382,13 @@
           "name": "GET missing lobby rounds",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/lobbies/Z9Z9Z9/rounds"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/lobbies/Z9Z9Z9/rounds"
           },
           "event": [
             {
@@ -338,8 +406,13 @@
           "name": "GET invalid round id",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/rounds/not-a-uuid"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/rounds/not-a-uuid"
           },
           "event": [
             {
@@ -357,8 +430,13 @@
           "name": "GET missing round",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": "{{baseUrl}}/rounds/ffffffff-ffff-4fff-8fff-ffffffffffff"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/rounds/ffffffff-ffff-4fff-8fff-ffffffffffff"
           },
           "event": [
             {
@@ -376,8 +454,13 @@
           "name": "GET players with unsupported Accept",
           "request": {
             "method": "GET",
-            "header": [ { "key": "Accept", "value": "text/plain" } ],
-            "url": "{{baseUrl}}/players"
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/history/players"
           },
           "event": [
             {
@@ -386,6 +469,1087 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('returns HTTP 406 with a JSON error', function () { pm.response.to.have.status(406); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST missing lobby rejected",
+          "description": "Expects HTTP 404 and no event.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"type\": \"READY_TO_PLAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/Z9Z9Z9/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns missing lobby error', function () { pm.response.to.have.status(404); pm.expect(pm.response.json().msg).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OPTIONS allowed CORS preflight",
+          "description": "Postman sends the Origin and Access-Control-Request headers as part of the browser preflight check.",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "content-type"
+              }
+            ],
+            "url": "{{baseUrl}}/game/player"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('allows configured origin', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:5173'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OPTIONS disallowed CORS preflight",
+          "description": "Change the Origin header below to an unconfigured origin; expects HTTP 403.",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "https://invalid.example"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              }
+            ],
+            "url": "{{baseUrl}}/game/player"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects unconfigured origin', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gameplay",
+      "item": [
+        {
+          "name": "POST create player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/player"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created or already existed', function () { pm.expect([200, 201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST create lobby",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns a lobby code', function () { pm.response.to.have.status(201); pm.collectionVariables.set('lobbyCode', pm.response.json().lobbycode); });"
+                ]
+              }
+            }
+          ],
+          "description": "Creates live lobby state and stores lobbyCode for later requests. This action triggers no history write and no lobby event."
+        },
+        {
+          "name": "POST join second player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/join"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('server assigns the second player', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('PLAYER'); pm.expect(pm.response.json().slot).to.eql('SECOND_PLAYER'); });"
+                ]
+              }
+            }
+          ],
+          "description": "First new username becomes the second player. After subscribing to the topic, this request triggers PLAYER_JOINED."
+        },
+        {
+          "name": "POST repeat join keeps role",
+          "description": "Run after the second-player join request; this is idempotent and triggers no duplicate PLAYER_JOINED event.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/join"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('keeps the assigned role', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('PLAYER'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST join spectator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{spectatorUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/join"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('server assigns spectator role', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('SPECTATOR'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Third distinct username becomes a spectator and triggers PLAYER_JOINED."
+        },
+        {
+          "name": "POST spectator ready rejected",
+          "description": "Run after spectator join; expects HTTP 400 and no PLAYER_READY event.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{spectatorUsername}}\",\n  \"type\": \"READY_TO_PLAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects spectator readiness', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST leave spectator",
+          "description": "Removes only the spectator. Does not close the lobby and does not publish LOBBY_CLOSED.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{spectatorUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/leave"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('spectator leave does not close lobby', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().closed).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST ready creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"type\": \"READY_TO_PLAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/ready"
+          },
+          "description": "First ready request triggers PLAYER_READY. The round starts only after both player slots are ready."
+        },
+        {
+          "name": "POST ready second player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"type\": \"READY_TO_PLAY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('starts the round', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().state).to.eql('PLAYING'); pm.collectionVariables.set('roundId', pm.response.json().roundid); });"
+                ]
+              }
+            }
+          ],
+          "description": "When this completes readiness, expect PLAYER_READY followed by ROUND_STARTED. Stores roundId."
+        },
+        {
+          "name": "POST submit move",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns updated board state', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().board).to.be.an('array').with.lengthOf(9); });"
+                ]
+              }
+            }
+          ],
+          "description": "Triggers MOVE_RECORDED. A winning or draw move also triggers ROUND_ENDED. For a repeatable full win/draw sequence, follow postman/tictactoe-stomp-events.md."
+        },
+        {
+          "name": "POST invalid move location",
+          "description": "Run after the round starts; expects HTTP 400 and no MOVE_RECORDED event.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects invalid cell', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST move O to cell 1",
+          "description": "Run in order after ready. The final move wins the first round and triggers ROUND_ENDED.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST move X to cell 4",
+          "description": "Run in order after ready. The final move wins the first round and triggers ROUND_ENDED.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST move O to cell 2",
+          "description": "Run in order after ready. The final move wins the first round and triggers ROUND_ENDED.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST move X to cell 8 and win",
+          "description": "Run in order after ready. The final move wins the first round and triggers ROUND_ENDED.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST play-again creator vote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/play-again"
+          },
+          "description": "Requires a completed round. Triggers PLAY_AGAIN_VOTE."
+        },
+        {
+          "name": "POST play-again second vote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/play-again"
+          },
+          "description": "When the second player agrees, also triggers ROUND_STARTED with a new roundId.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('starts a fresh round after both votes', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().state).to.eql('PLAYING'); pm.collectionVariables.set('roundId', pm.response.json().roundid); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST draw X cell 0",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw O cell 4",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw X cell 8",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw O cell 2",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw X cell 6",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw O cell 3",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw X cell 5",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw O cell 7",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST draw X cell 1",
+          "description": "Run in order after the rematch starts. The final move draws the second round.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\",\n  \"roundid\": \"{{roundId}}\",\n  \"location\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/move"
+          }
+        },
+        {
+          "name": "POST end creator vote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/end"
+          },
+          "description": "First vote triggers END_GAME_VOTE and leaves the lobby open."
+        },
+        {
+          "name": "POST end second vote",
+          "description": "Second vote triggers END_GAME_VOTE followed by LOBBY_CLOSED (MUTUAL_AGREEMENT).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{secondUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/end"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('mutual end closes the lobby', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().state).to.eql('CLOSED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leave lifecycle",
+      "item": [
+        {
+          "name": "POST create leave-test lobby",
+          "description": "Stores a separate lobby code for testing immediate player departure.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{leaveUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creates the leave-test lobby', function () { pm.response.to.have.status(201); pm.collectionVariables.set('leaveLobbyCode', pm.response.json().lobbycode); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST creator leave closes lobby",
+          "description": "Triggers LOBBY_CLOSED with reason PLAYER_LEFT for subscribers.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{leaveUsername}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{leaveLobbyCode}}/leave"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creator leave closes the lobby', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().closed).to.eql(true); });"
                 ]
               }
             }

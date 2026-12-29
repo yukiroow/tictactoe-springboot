@@ -68,7 +68,7 @@ java -jar target/tictactoe-spring-1.0.0.war --tictactoe.cors.allowed-origins=htt
 
 ## Postman collection
 
-Import `postman/tictactoe-spring.postman_collection.json` and set `baseUrl` to your test deployment.
+Import `postman/tictactoe-spring.postman_collection.json` and set `baseUrl` to your test deployment. REST workflows and event-triggering requests are in the collection; STOMP connection frames, event expectations and topic-isolation checks are documented in [tictactoe-stomp-events.md](postman/tictactoe-stomp-events.md).
 
 ## Project Specification
 
