@@ -1,0 +1,24 @@
+package com.svi.dto.websocket.common;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.svi.enums.MoveSymbol;
+
+public class RoundPlayer {
+    @JsonProperty("playerid")
+    private final String playerId;
+    private final MoveSymbol symbol;
+
+    public RoundPlayer(String playerId, MoveSymbol symbol) {
+        this.playerId = playerId;
+        this.symbol = symbol;
+    }
+
+    public String getPlayerId() {
+        return playerId;
+    }
+
+    public MoveSymbol getSymbol() {
+        return symbol;
+    }
+}
+
