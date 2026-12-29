@@ -8,19 +8,25 @@ import com.svi.tictactoespring.enums.PlayerRole;
 import com.svi.tictactoespring.enums.PlayerSlot;
 import com.svi.tictactoespring.enums.MoveSymbol;
 import com.svi.tictactoespring.enums.ReadySignal;
+import com.svi.tictactoespring.enums.RoundState;
 import com.svi.tictactoespring.exceptions.InvalidRequestException;
 import com.svi.tictactoespring.exceptions.RecordNotFoundException;
 import com.svi.tictactoespring.model.live.LiveLobby;
 import com.svi.tictactoespring.model.live.LiveRound;
 import com.svi.tictactoespring.model.live.LobbyMember;
+import com.svi.tictactoespring.model.Move;
 import com.svi.tictactoespring.dto.websocket.state.LobbySnapshot;
 import com.svi.tictactoespring.mapper.response.LobbySnapshotMapper;
 import com.svi.tictactoespring.repository.LobbyRepository;
+import com.svi.tictactoespring.repository.PlayerRepository;
+import com.svi.tictactoespring.repository.RoundRepository;
 import com.svi.tictactoespring.service.LobbyService;
 import com.svi.tictactoespring.util.ValidationUtil;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -35,12 +41,21 @@ public class LobbyServiceImpl implements LobbyService {
     private static final int CODE_LENGTH = 6;
 
     private final LobbyRepository lobbyRepository;
+    private final PlayerRepository playerRepository;
+    private final RoundRepository roundRepository;
     private final LobbySnapshotMapper lobbySnapshotMapper;
     private final SecureRandom random = new SecureRandom();
     private final ConcurrentMap<String, LiveLobby> liveLobbies = new ConcurrentHashMap<>();
 
-    public LobbyServiceImpl(LobbyRepository lobbyRepository, LobbySnapshotMapper lobbySnapshotMapper) {
+    public LobbyServiceImpl(
+            LobbyRepository lobbyRepository,
+            PlayerRepository playerRepository,
+            RoundRepository roundRepository,
+            LobbySnapshotMapper lobbySnapshotMapper
+    ) {
         this.lobbyRepository = lobbyRepository;
+        this.playerRepository = playerRepository;
+        this.roundRepository = roundRepository;
         this.lobbySnapshotMapper = lobbySnapshotMapper;
     }
 
@@ -145,6 +160,84 @@ public class LobbyServiceImpl implements LobbyService {
 
             return lobbySnapshotMapper.toSnapshot(lobby);
         }
+    }
+
+    @Override
+    public LobbySnapshot makeMove(String lobbyCode, String playerId, String roundId, int location) {
+        LiveLobby lobby = requireLiveLobby(lobbyCode);
+        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
+        UUID requestedRoundId = ValidationUtil.parseRoundId(roundId);
+
+        synchronized (lobby) {
+            ensureOpen(lobby);
+            LobbyMember member = findMember(lobby, normalizedPlayerId);
+            if (member == null || member.getRole() != PlayerRole.PLAYER) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+            }
+            if (location < 0 || location > 8) {
+                throw new InvalidRequestException(ErrorMessage.INVALID_MOVE_LOCATION);
+            }
+
+            LiveRound round = lobby.getActiveRound();
+            if (round == null || !round.getRoundId().equals(requestedRoundId)) {
+                throw new InvalidRequestException(ErrorMessage.STALE_ROUND);
+            }
+            if (lobby.getState() != LobbyState.PLAYING || round.getState() != RoundState.ACTIVE) {
+                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ACTIVE);
+            }
+
+            MoveSymbol symbol = round.getPlayerSymbols().get(normalizedPlayerId);
+            if (symbol == null) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+            }
+            if (symbol != round.getTurn()) {
+                throw new InvalidRequestException(ErrorMessage.NOT_PLAYER_TURN);
+            }
+            if (round.getBoard().getCell(location) != null) {
+                throw new InvalidRequestException(ErrorMessage.CELL_OCCUPIED);
+            }
+
+            LocalDateTime saveTime = LocalDateTime.now(ZoneOffset.UTC).withNano(0);
+            Move move = new Move(normalizedPlayerId, symbol, location, saveTime);
+            if (round.getMoves().isEmpty()) {
+                lobbyRepository.saveLobbyRound(lobby.getLobbyCode(), round.getRoundId());
+                playerRepository.savePlayerLobby(lobby.getCreator().getPlayerId(), lobby.getLobbyCode());
+                playerRepository.savePlayerLobby(lobby.getSecondPlayer().getPlayerId(), lobby.getLobbyCode());
+                roundRepository.saveMove(round.getRoundId(), move);
+            } else {
+                roundRepository.saveMove(round.getRoundId(), move);
+            }
+
+            round.getMoves().add(move);
+            round.getBoard().setCell(location, symbol);
+            if (hasWinningLine(round.getBoard().getCells(), symbol)) {
+                round.setWinner(symbol);
+                round.setState(RoundState.COMPLETED);
+                lobby.setState(LobbyState.ROUND_ENDED);
+            } else if (round.getMoves().size() == 9) {
+                round.setDraw(true);
+                round.setState(RoundState.COMPLETED);
+                lobby.setState(LobbyState.ROUND_ENDED);
+            } else {
+                round.setTurn(symbol == MoveSymbol.X ? MoveSymbol.O : MoveSymbol.X);
+            }
+
+            return lobbySnapshotMapper.toSnapshot(lobby);
+        }
+    }
+
+    private boolean hasWinningLine(MoveSymbol[] cells, MoveSymbol symbol) {
+        int[][] lines = {
+                {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
+                {0, 3, 6}, {1, 4, 7}, {2, 5, 8},
+                {0, 4, 8}, {2, 4, 6}
+        };
+        for (int[] line : lines) {
+            if (cells[line[0]] == symbol && cells[line[1]] == symbol && cells[line[2]] == symbol) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

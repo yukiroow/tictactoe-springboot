@@ -4,6 +4,7 @@ import com.svi.tictactoespring.dto.request.CreateLobbyRequest;
 import com.svi.tictactoespring.dto.request.CreatePlayerRequest;
 import com.svi.tictactoespring.dto.request.JoinLobbyRequest;
 import com.svi.tictactoespring.dto.request.LeaveLobbyRequest;
+import com.svi.tictactoespring.dto.request.MoveLobbyRequest;
 import com.svi.tictactoespring.dto.request.ReadyLobbyRequest;
 import com.svi.tictactoespring.dto.response.CreateLobbyResponse;
 import com.svi.tictactoespring.dto.response.JoinLobbyResponse;
@@ -77,6 +78,21 @@ public class GameController {
                 lobbycode,
                 request.getPlayerId(),
                 request.getType()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(path = "/lobby/{lobbycode}/move", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LobbySnapshot> makeMove(
+            @PathVariable String lobbycode,
+            @Valid @RequestBody MoveLobbyRequest request
+    ) {
+        LobbySnapshot response = liveLobbyService.makeMove(
+                lobbycode,
+                request.getPlayerId(),
+                request.getRoundId(),
+                request.getLocation()
         );
         return ResponseEntity.ok(response);
     }

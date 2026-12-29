@@ -20,7 +20,6 @@ public class LiveRound {
     private RoundState state = RoundState.ACTIVE;
     private MoveSymbol winner;
     private boolean draw;
-    private boolean historyInitialized;
 
     public LiveRound(UUID roundId, Map<String, MoveSymbol> playerSymbols) {
         this.roundId = roundId;
@@ -75,11 +74,4 @@ public class LiveRound {
         this.draw = draw;
     }
 
-    public boolean isHistoryInitialized() {
-        return historyInitialized;
-    }
-
-    public void setHistoryInitialized(boolean historyInitialized) {
-        this.historyInitialized = historyInitialized;
-    }
 }

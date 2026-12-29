@@ -17,5 +17,7 @@ public interface LobbyService {
 
     LobbySnapshot readyLobby(String lobbyCode, String playerId, ReadySignal readySignal);
 
+    LobbySnapshot makeMove(String lobbyCode, String playerId, String roundId, int location);
+
     Optional<LiveLobby> findLiveLobby(String lobbyCode);
 }
