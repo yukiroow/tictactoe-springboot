@@ -18,7 +18,7 @@ public class StorageConfig {
 
     public StorageConfig(@Value("${tictactoe.storage.root:textdb}") String storageRoot) {
         if (storageRoot.isBlank()) {
-            throw new IllegalArgumentException(ErrorMessage.STORAGE_ROOT_REQUIRED);
+            throw new IllegalArgumentException(ErrorMessage.STORAGE_ROOT_REQUIRED.getMessage());
         }
 
         Path configuredRoot = Path.of(storageRoot);
@@ -33,7 +33,7 @@ public class StorageConfig {
             Files.createDirectories(lobbiesPath);
             Files.createDirectories(roundsPath);
         } catch (IOException exception) {
-            throw new RecordWriteException(ErrorMessage.STORAGE_INITIALIZATION_FAILED, exception);
+            throw new RecordWriteException(ErrorMessage.STORAGE_INITIALIZATION_FAILED.getMessage(), exception);
         }
     }
 

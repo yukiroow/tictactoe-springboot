@@ -73,7 +73,7 @@ public class PayaraStompEndpointRegistrar implements SmartInitializingSingleton 
         try {
             serverContainer.addEndpoint(endpointConfig);
         } catch (DeploymentException exception) {
-            throw new IllegalStateException(ErrorMessage.PAYARA_STOMP_REGISTRATION_FAILED, exception);
+            throw new IllegalStateException(ErrorMessage.PAYARA_STOMP_REGISTRATION_FAILED.getMessage(), exception);
         }
     }
 

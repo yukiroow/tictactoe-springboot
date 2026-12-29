@@ -20,12 +20,12 @@ public class HttpExceptionMapper extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers,
                                                           HttpStatusCode statusCode, WebRequest request) {
         String message = switch (statusCode.value()) {
-            case 400 -> ErrorMessage.RECORD_COULD_NOT_BE_SAVED;
-            case 403 -> ErrorMessage.CORS_ORIGIN_NOT_ALLOWED;
-            case 404 -> ErrorMessage.RECORD_NOT_FOUND;
-            case 406, 415 -> ErrorMessage.UNSUPPORTED_MEDIA_TYPE;
+            case 400 -> ErrorMessage.RECORD_COULD_NOT_BE_SAVED.getMessage();
+            case 403 -> ErrorMessage.CORS_ORIGIN_NOT_ALLOWED.getMessage();
+            case 404 -> ErrorMessage.RECORD_NOT_FOUND.getMessage();
+            case 406, 415 -> ErrorMessage.UNSUPPORTED_MEDIA_TYPE.getMessage();
             default -> statusCode.is5xxServerError()
-                    ? ErrorMessage.UNEXPECTED_EXCEPTION
+                    ? ErrorMessage.UNEXPECTED_EXCEPTION.getMessage()
                     : HttpStatus.valueOf(statusCode.value()).getReasonPhrase();
         };
 

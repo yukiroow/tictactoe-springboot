@@ -120,7 +120,7 @@ public class LobbyServiceImpl implements LobbyService {
             }
 
             if (lobby.getSpectators().remove(normalizedPlayerId) == null) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
             }
             return new LeaveLobbyResponse(lobby.getLobbyCode(), normalizedPlayerId, false);
         }
@@ -135,16 +135,16 @@ public class LobbyServiceImpl implements LobbyService {
             ensureOpen(lobby);
             LobbyMember member = findMember(lobby, normalizedPlayerId);
             if (member == null || member.getRole() != PlayerRole.PLAYER) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
             }
             if (readySignal != ReadySignal.READY_TO_PLAY) {
-                throw new InvalidRequestException(ErrorMessage.INVALID_READY_SIGNAL);
+                throw new InvalidRequestException(ErrorMessage.INVALID_READY_SIGNAL.getMessage());
             }
             if (member.isReady()) {
                 return lobbySnapshotMapper.toSnapshot(lobby);
             }
             if (lobby.getState() != LobbyState.WAITING && lobby.getState() != LobbyState.READY) {
-                throw new InvalidRequestException(ErrorMessage.LOBBY_NOT_READY);
+                throw new InvalidRequestException(ErrorMessage.LOBBY_NOT_READY.getMessage());
             }
 
             member.setReady(true);
@@ -172,29 +172,29 @@ public class LobbyServiceImpl implements LobbyService {
             ensureOpen(lobby);
             LobbyMember member = findMember(lobby, normalizedPlayerId);
             if (member == null || member.getRole() != PlayerRole.PLAYER) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
             }
             if (location < 0 || location > 8) {
-                throw new InvalidRequestException(ErrorMessage.INVALID_MOVE_LOCATION);
+                throw new InvalidRequestException(ErrorMessage.INVALID_MOVE_LOCATION.getMessage());
             }
 
             LiveRound round = lobby.getActiveRound();
             if (round == null || !round.getRoundId().equals(requestedRoundId)) {
-                throw new InvalidRequestException(ErrorMessage.STALE_ROUND);
+                throw new InvalidRequestException(ErrorMessage.STALE_ROUND.getMessage());
             }
             if (lobby.getState() != LobbyState.PLAYING || round.getState() != RoundState.ACTIVE) {
-                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ACTIVE);
+                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ACTIVE.getMessage());
             }
 
             MoveSymbol symbol = round.getPlayerSymbols().get(normalizedPlayerId);
             if (symbol == null) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
             }
             if (symbol != round.getTurn()) {
-                throw new InvalidRequestException(ErrorMessage.NOT_PLAYER_TURN);
+                throw new InvalidRequestException(ErrorMessage.NOT_PLAYER_TURN.getMessage());
             }
             if (round.getBoard().getCell(location) != null) {
-                throw new InvalidRequestException(ErrorMessage.CELL_OCCUPIED);
+                throw new InvalidRequestException(ErrorMessage.CELL_OCCUPIED.getMessage());
             }
 
             LocalDateTime saveTime = LocalDateTime.now(ZoneOffset.UTC).withNano(0);
@@ -249,12 +249,12 @@ public class LobbyServiceImpl implements LobbyService {
             ensureOpen(lobby);
             LobbyMember member = findMember(lobby, normalizedPlayerId);
             if (member == null || member.getRole() != PlayerRole.PLAYER) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
             }
             if (lobby.getState() != LobbyState.ROUND_ENDED
                     || lobby.getActiveRound() == null
                     || lobby.getActiveRound().getState() != RoundState.COMPLETED) {
-                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ENDED);
+                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ENDED.getMessage());
             }
 
             if (member.isPlayAgainVote()) {
@@ -292,7 +292,7 @@ public class LobbyServiceImpl implements LobbyService {
             ensureOpen(lobby);
             LobbyMember member = findMember(lobby, normalizedPlayerId);
             if (member == null || member.getRole() != PlayerRole.PLAYER) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY);
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
             }
 
             if (!member.isEndGameVote()) {
@@ -319,12 +319,12 @@ public class LobbyServiceImpl implements LobbyService {
     private LiveLobby requireLiveLobby(String lobbyCode) {
         String validatedLobbyCode = ValidationUtil.validateLobbyCode(lobbyCode);
         return findLiveLobby(validatedLobbyCode)
-                .orElseThrow(() -> new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.formatted(lobbyCode)));
+                .orElseThrow(() -> new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.getMessage().formatted(lobbyCode)));
     }
 
     private void ensureOpen(LiveLobby lobby) {
         if (lobby.getState() == LobbyState.CLOSED) {
-            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.formatted(lobby.getLobbyCode()));
+            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.getMessage().formatted(lobby.getLobbyCode()));
         }
     }
 

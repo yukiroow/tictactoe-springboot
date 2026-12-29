@@ -1,5 +1,6 @@
 package com.svi.tictactoespring.service.impl;
 
+import com.svi.tictactoespring.constant.SuccessMessage;
 import com.svi.tictactoespring.dto.response.HealthResponse;
 import com.svi.tictactoespring.mapper.response.HealthResponseMapper;
 import com.svi.tictactoespring.service.HealthService;
@@ -15,6 +16,6 @@ public class HealthServiceImpl implements HealthService {
 
     @Override
     public HealthResponse getHealth() {
-        return healthResponseMapper.toHealthResponse("OK");
+        return healthResponseMapper.toHealthResponse(SuccessMessage.HEALTH_OK.getMessage());
     }
 }

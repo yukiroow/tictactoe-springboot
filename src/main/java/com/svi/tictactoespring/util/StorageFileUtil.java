@@ -29,12 +29,12 @@ public final class StorageFileUtil {
             return new ArrayList<>(lines);
         } catch (NoSuchFileException exception) {
             if (!Files.isDirectory(file.getParent())) {
-                throw new RecordReadException(ErrorMessage.RECORD_READ_FAILED.formatted(file), exception);
+                throw new RecordReadException(ErrorMessage.RECORD_READ_FAILED.getMessage().formatted(file), exception);
             }
 
-            throw new RecordNotFoundException(ErrorMessage.RECORD_FILE_NOT_FOUND.formatted(file));
+            throw new RecordNotFoundException(ErrorMessage.RECORD_FILE_NOT_FOUND.getMessage().formatted(file));
         } catch (IOException | SecurityException exception) {
-            throw new RecordReadException(ErrorMessage.RECORD_READ_FAILED.formatted(file), exception);
+            throw new RecordReadException(ErrorMessage.RECORD_READ_FAILED.getMessage().formatted(file), exception);
         }
     }
 
@@ -42,7 +42,7 @@ public final class StorageFileUtil {
         List<String> lines = readLines(file);
 
         if (lines.size() != 1 || lines.getFirst().isEmpty()) {
-            throw new RecordReadException(ErrorMessage.INVALID_RECORD_VALUES.formatted(file));
+            throw new RecordReadException(ErrorMessage.INVALID_RECORD_VALUES.getMessage().formatted(file));
         }
 
         List<String> values = Arrays.asList(lines.getFirst().split(",", -1));
@@ -68,7 +68,7 @@ public final class StorageFileUtil {
             ids.sort(String::compareTo);
             return ids;
         } catch (IOException | UncheckedIOException | SecurityException exception) {
-            throw new RecordReadException(ErrorMessage.RECORDS_LIST_FAILED.formatted(directory), exception);
+            throw new RecordReadException(ErrorMessage.RECORDS_LIST_FAILED.getMessage().formatted(directory), exception);
         }
     }
 
@@ -86,7 +86,7 @@ public final class StorageFileUtil {
                 Files.deleteIfExists(temporary);
             }
         } catch (IOException | SecurityException exception) {
-            throw new RecordWriteException(ErrorMessage.RECORD_WRITE_FAILED.formatted(file), exception);
+            throw new RecordWriteException(ErrorMessage.RECORD_WRITE_FAILED.getMessage().formatted(file), exception);
         }
     }
 }

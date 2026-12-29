@@ -44,7 +44,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         } catch (FileAlreadyExistsException exception) {
             return false;
         } catch (IOException | SecurityException exception) {
-            throw new RecordWriteException(ErrorMessage.RECORD_WRITE_FAILED.formatted(file), exception);
+            throw new RecordWriteException(ErrorMessage.RECORD_WRITE_FAILED.getMessage().formatted(file), exception);
         }
     }
 
@@ -60,11 +60,11 @@ public class PlayerRepositoryImpl implements PlayerRepository {
         try {
             lobbies.forEach(ValidationUtil::validateLobbyCode);
         } catch (IllegalArgumentException exception) {
-            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.formatted(playerId), exception);
+            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.getMessage().formatted(playerId), exception);
         }
 
         if (new HashSet<>(lobbies).size() != lobbies.size()) {
-            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.formatted(playerId));
+            throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.getMessage().formatted(playerId));
         }
 
         return new Player(playerId, lobbies);

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class RecordNotFoundExceptionMapper {
     @ExceptionHandler(RecordNotFoundException.class)
     public ResponseEntity<ErrorResponse> toResponse() {
-        ErrorResponse response = new ErrorResponse(ErrorMessage.RECORD_NOT_FOUND);
+        ErrorResponse response = new ErrorResponse(ErrorMessage.RECORD_NOT_FOUND.getMessage());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .contentType(MediaType.APPLICATION_JSON)

@@ -37,18 +37,18 @@ public class LobbyRepositoryImpl implements LobbyRepository {
         ValidationUtil.validateLobbyCode(lobbyCode);
 
         if (!getLobbyCodes().contains(lobbyCode)) {
-            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.formatted(lobbyCode));
+            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.getMessage().formatted(lobbyCode));
         }
 
         List<String> values = StorageFileUtil.readValues(directory.resolve(lobbyCode + ".txt"));
         try {
             List<UUID> rounds = new ArrayList<>(values.stream().map(ValidationUtil::parseRoundId).toList());
             if (new HashSet<>(rounds).size() != rounds.size()) {
-                throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.formatted(lobbyCode));
+                throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.getMessage().formatted(lobbyCode));
             }
             return new Lobby(lobbyCode, rounds);
         } catch (IllegalArgumentException exception) {
-            throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.formatted(lobbyCode), exception);
+            throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.getMessage().formatted(lobbyCode), exception);
         }
     }
 
@@ -60,11 +60,11 @@ public class LobbyRepositoryImpl implements LobbyRepository {
     @Override
     public synchronized void saveLobbyRound(String lobbyCode, UUID roundId) {
         ValidationUtil.validateLobbyCode(lobbyCode);
-        Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED);
+        Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED.getMessage());
         Path file = directory.resolve(lobbyCode + ".txt");
 
         if (getLobbyCodes().stream().anyMatch(code -> code.equalsIgnoreCase(lobbyCode) && !code.equals(lobbyCode))) {
-            throw new RecordWriteException(ErrorMessage.LOBBY_CODE_CONFLICT.formatted(lobbyCode));
+            throw new RecordWriteException(ErrorMessage.LOBBY_CODE_CONFLICT.getMessage().formatted(lobbyCode));
         }
 
         List<UUID> rounds;

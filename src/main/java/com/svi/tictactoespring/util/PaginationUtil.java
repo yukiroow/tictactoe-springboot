@@ -1,6 +1,7 @@
 package com.svi.tictactoespring.util;
 
 import com.svi.tictactoespring.constant.ErrorMessage;
+import com.svi.tictactoespring.constant.SuccessMessage;
 import com.svi.tictactoespring.dto.common.ApiResponse;
 import com.svi.tictactoespring.exceptions.InvalidRequestException;
 
@@ -24,19 +25,19 @@ public final class PaginationUtil {
 
         if (from >= total) {
             List<T> emptyPage = new ArrayList<>();
-            ApiResponse<List<T>> response = new ApiResponse<>(emptyPage, "Records found.", requestedPage, total);
+            ApiResponse<List<T>> response = new ApiResponse<>(emptyPage, SuccessMessage.RECORDS_FOUND.getMessage(), requestedPage, total);
             return response;
         }
 
         long to = Math.min(from + requestedLimit, total);
         List<T> result = new ArrayList<>(items.subList((int) from, (int) to));
-        ApiResponse<List<T>> response = new ApiResponse<>(result, "Records found.", requestedPage, total);
+        ApiResponse<List<T>> response = new ApiResponse<>(result, SuccessMessage.RECORDS_FOUND.getMessage(), requestedPage, total);
         return response;
     }
 
     public static void validate(Integer page, Integer limit) {
         if ((page != null && page < 1) || (limit != null && limit < 1)) {
-            throw new InvalidRequestException(ErrorMessage.INVALID_PAGINATION);
+            throw new InvalidRequestException(ErrorMessage.INVALID_PAGINATION.getMessage());
         }
     }
 }

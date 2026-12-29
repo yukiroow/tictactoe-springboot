@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class UnexpectedExceptionMapper {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> toResponse(Exception exception) {
-        ErrorResponse response = new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION);
+        ErrorResponse response = new ErrorResponse(ErrorMessage.UNEXPECTED_EXCEPTION.getMessage());
 
         return ResponseEntity.internalServerError()
                 .contentType(MediaType.APPLICATION_JSON)

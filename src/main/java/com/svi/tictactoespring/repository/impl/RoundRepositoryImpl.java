@@ -39,12 +39,12 @@ public class RoundRepositoryImpl implements RoundRepository {
 
     @Override
     public synchronized Round getRound(UUID roundId) {
-        Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED);
+        Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED.getMessage());
         Path file = directory.resolve(roundId + ".txt");
         List<String> lines = StorageFileUtil.readLines(file);
 
         if (lines.isEmpty()) {
-            throw new RecordReadException(ErrorMessage.EMPTY_ROUND_RECORD.formatted(roundId));
+            throw new RecordReadException(ErrorMessage.EMPTY_ROUND_RECORD.getMessage().formatted(roundId));
         }
 
         try {
@@ -52,13 +52,13 @@ public class RoundRepositoryImpl implements RoundRepository {
             Round round = new Round(roundId, moves);
             return round;
         } catch (RuntimeException exception) {
-            throw new RecordReadException(ErrorMessage.INVALID_ROUND_RECORD.formatted(roundId), exception);
+            throw new RecordReadException(ErrorMessage.INVALID_ROUND_RECORD.getMessage().formatted(roundId), exception);
         }
     }
 
     @Override
     public synchronized void saveMove(UUID roundId, Move move) {
-        Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED);
+        Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED.getMessage());
         Path file = directory.resolve(roundId + ".txt");
 
         List<Move> moves;
@@ -75,7 +75,7 @@ public class RoundRepositoryImpl implements RoundRepository {
         try {
             lines = moves.stream().map(this::formatMove).toList();
         } catch (RuntimeException exception) {
-            throw new RecordWriteException(ErrorMessage.INVALID_MOVE_RECORD.formatted(roundId), exception);
+            throw new RecordWriteException(ErrorMessage.INVALID_MOVE_RECORD.getMessage().formatted(roundId), exception);
         }
 
         StorageFileUtil.writeLines(file, lines);
@@ -85,13 +85,13 @@ public class RoundRepositoryImpl implements RoundRepository {
         String[] fields = line.split(",", -1);
 
         if (fields.length != 4 || !fields[2].matches("[0-8]")) {
-            throw new IllegalArgumentException(ErrorMessage.INVALID_MOVE_FIELDS);
+            throw new IllegalArgumentException(ErrorMessage.INVALID_MOVE_FIELDS.getMessage());
         }
 
         String playerId = ValidationUtil.normalizeUsername(fields[0]);
 
         if (!playerId.equals(fields[0])) {
-            throw new IllegalArgumentException(ErrorMessage.INVALID_STORED_USERNAME);
+            throw new IllegalArgumentException(ErrorMessage.INVALID_STORED_USERNAME.getMessage());
         }
 
         Move move = new Move(playerId, MoveSymbol.valueOf(fields[1]), Integer.parseInt(fields[2]), DateTimeFormat.parse(fields[3]));
@@ -100,7 +100,7 @@ public class RoundRepositoryImpl implements RoundRepository {
 
     private String formatMove(Move move) {
         if (move.getLocation() < 0 || move.getLocation() > 8) {
-            throw new IllegalArgumentException(ErrorMessage.INVALID_MOVE_LOCATION);
+            throw new IllegalArgumentException(ErrorMessage.INVALID_MOVE_LOCATION.getMessage());
         }
 
         return String.join(",", ValidationUtil.normalizeUsername(move.getPlayerId()),

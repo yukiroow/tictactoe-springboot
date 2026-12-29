@@ -117,4 +117,5 @@ public class GameController {
         LobbySnapshot response = liveLobbyService.voteEndLobby(lobbycode, request.getPlayerId());
         return ResponseEntity.ok(response);
     }
+
 }
