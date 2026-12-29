@@ -10,7 +10,13 @@ public class PlayerVoteEvent extends LobbyEvent {
     private final String playerId;
     private final boolean voted;
 
-    public PlayerVoteEvent(LobbyEventType type, String lobbyCode, UUID roundId, String playerId, boolean voted) {
+    public PlayerVoteEvent(
+            LobbyEventType type,
+            String lobbyCode,
+            UUID roundId,
+            String playerId,
+            boolean voted
+    ) {
         super(type, lobbyCode, roundId);
         this.playerId = playerId;
         this.voted = voted;

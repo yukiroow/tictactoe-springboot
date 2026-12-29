@@ -1,18 +1,15 @@
-package com.svi.tictactoespring.dto.websocket.snapshot;
+package com.svi.tictactoespring.dto.websocket.state;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.svi.tictactoespring.enums.ConnectionState;
 import com.svi.tictactoespring.enums.MoveSymbol;
+import com.svi.tictactoespring.enums.PlayerRole;
 import com.svi.tictactoespring.enums.PlayerSlot;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PlayerSnapshot {
     @JsonProperty("playerid")
     private final String playerId;
+    private final PlayerRole role;
     private final PlayerSlot slot;
-    @JsonProperty("connectionstate")
-    private final ConnectionState connectionState;
     private final boolean ready;
     @JsonProperty("playagainvote")
     private final boolean playAgainVote;
@@ -22,16 +19,16 @@ public class PlayerSnapshot {
 
     public PlayerSnapshot(
             String playerId,
+            PlayerRole role,
             PlayerSlot slot,
-            ConnectionState connectionState,
             boolean ready,
             boolean playAgainVote,
             boolean endGameVote,
             MoveSymbol symbol
     ) {
         this.playerId = playerId;
+        this.role = role;
         this.slot = slot;
-        this.connectionState = connectionState;
         this.ready = ready;
         this.playAgainVote = playAgainVote;
         this.endGameVote = endGameVote;
@@ -42,12 +39,12 @@ public class PlayerSnapshot {
         return playerId;
     }
 
-    public PlayerSlot getSlot() {
-        return slot;
+    public PlayerRole getRole() {
+        return role;
     }
 
-    public ConnectionState getConnectionState() {
-        return connectionState;
+    public PlayerSlot getSlot() {
+        return slot;
     }
 
     public boolean isReady() {

@@ -10,7 +10,13 @@ public class RoundEndedEvent extends LobbyEvent {
     private final boolean draw;
     private final MoveSymbol[] board;
 
-    public RoundEndedEvent(String lobbyCode, UUID roundId, MoveSymbol winner, boolean draw, MoveSymbol[] board) {
+    public RoundEndedEvent(
+            String lobbyCode,
+            UUID roundId,
+            MoveSymbol winner,
+            boolean draw,
+            MoveSymbol[] board
+    ) {
         super(LobbyEventType.ROUND_ENDED, lobbyCode, roundId);
         this.winner = winner;
         this.draw = draw;

@@ -1,10 +1,10 @@
 package com.svi.tictactoespring.controller;
 
-import com.svi.tictactoespring.dto.response.LobbiesResponse;
-import com.svi.tictactoespring.dto.response.LobbyRoundsResponse;
-import com.svi.tictactoespring.dto.response.PlayerLobbiesResponse;
-import com.svi.tictactoespring.dto.response.PlayersResponse;
-import com.svi.tictactoespring.dto.response.RoundHistoryResponse;
+import com.svi.tictactoespring.dto.response.GetLobbiesResponse;
+import com.svi.tictactoespring.dto.response.GetLobbyRoundsResponse;
+import com.svi.tictactoespring.dto.response.GetPlayerLobbiesResponse;
+import com.svi.tictactoespring.dto.response.GetPlayersResponse;
+import com.svi.tictactoespring.dto.response.GetRoundHistoryResponse;
 import com.svi.tictactoespring.service.HistoryService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,14 +24,14 @@ public class HistoryController {
     }
 
     @GetMapping(path = "/players", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PlayersResponse> getPlayers(
+    public ResponseEntity<GetPlayersResponse> getPlayers(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit) {
         return ResponseEntity.ok(historyService.getPlayers(page, limit));
     }
 
     @GetMapping(path = "/players/{username}/lobbies", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PlayerLobbiesResponse> getPlayerLobbies(
+    public ResponseEntity<GetPlayerLobbiesResponse> getPlayerLobbies(
             @PathVariable String username,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit) {
@@ -39,14 +39,14 @@ public class HistoryController {
     }
 
     @GetMapping(path = "/lobbies", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LobbiesResponse> getLobbies(
+    public ResponseEntity<GetLobbiesResponse> getLobbies(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit) {
         return ResponseEntity.ok(historyService.getLobbies(page, limit));
     }
 
     @GetMapping(path = "/lobbies/{lobbycode}/rounds", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LobbyRoundsResponse> getLobbyRounds(
+    public ResponseEntity<GetLobbyRoundsResponse> getLobbyRounds(
             @PathVariable String lobbycode,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit) {
@@ -54,7 +54,7 @@ public class HistoryController {
     }
 
     @GetMapping(path = "/rounds/{roundid}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<RoundHistoryResponse> getRound(
+    public ResponseEntity<GetRoundHistoryResponse> getRound(
             @PathVariable String roundid,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit) {

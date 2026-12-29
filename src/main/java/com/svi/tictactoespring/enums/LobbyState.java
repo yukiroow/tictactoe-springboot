@@ -5,6 +5,5 @@ public enum LobbyState {
     READY,
     PLAYING,
     ROUND_ENDED,
-    RECONNECTING,
     CLOSED
 }

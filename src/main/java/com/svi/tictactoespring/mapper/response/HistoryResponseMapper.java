@@ -1,11 +1,11 @@
 package com.svi.tictactoespring.mapper.response;
 
 import com.svi.tictactoespring.dto.common.ApiResponse;
-import com.svi.tictactoespring.dto.response.LobbiesResponse;
-import com.svi.tictactoespring.dto.response.LobbyRoundsResponse;
-import com.svi.tictactoespring.dto.response.PlayerLobbiesResponse;
-import com.svi.tictactoespring.dto.response.PlayersResponse;
-import com.svi.tictactoespring.dto.response.RoundHistoryResponse;
+import com.svi.tictactoespring.dto.response.GetLobbiesResponse;
+import com.svi.tictactoespring.dto.response.GetLobbyRoundsResponse;
+import com.svi.tictactoespring.dto.response.GetPlayerLobbiesResponse;
+import com.svi.tictactoespring.dto.response.GetPlayersResponse;
+import com.svi.tictactoespring.dto.response.GetRoundHistoryResponse;
 import com.svi.tictactoespring.model.Move;
 import com.svi.tictactoespring.util.PaginationUtil;
 import org.springframework.stereotype.Component;
@@ -14,31 +14,31 @@ import java.util.List;
 
 @Component
 public class HistoryResponseMapper {
-    public PlayersResponse toPlayersResponse(List<String> values, Integer page, Integer limit) {
+    public GetPlayersResponse toPlayersResponse(List<String> values, Integer page, Integer limit) {
         ApiResponse<List<String>> paginated = PaginationUtil.paginate(values, page, limit);
-        return new PlayersResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(), paginated.getTotal());
+        return new GetPlayersResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(), paginated.getTotal());
     }
 
-    public PlayerLobbiesResponse toPlayerLobbiesResponse(List<String> values, Integer page, Integer limit) {
+    public GetPlayerLobbiesResponse toPlayerLobbiesResponse(List<String> values, Integer page, Integer limit) {
         ApiResponse<List<String>> paginated = PaginationUtil.paginate(values, page, limit);
-        return new PlayerLobbiesResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(),
+        return new GetPlayerLobbiesResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(),
                 paginated.getTotal());
     }
 
-    public LobbiesResponse toLobbiesResponse(List<String> values, Integer page, Integer limit) {
+    public GetLobbiesResponse toLobbiesResponse(List<String> values, Integer page, Integer limit) {
         ApiResponse<List<String>> paginated = PaginationUtil.paginate(values, page, limit);
-        return new LobbiesResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(), paginated.getTotal());
+        return new GetLobbiesResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(), paginated.getTotal());
     }
 
-    public LobbyRoundsResponse toLobbyRoundsResponse(List<String> values, Integer page, Integer limit) {
+    public GetLobbyRoundsResponse toLobbyRoundsResponse(List<String> values, Integer page, Integer limit) {
         ApiResponse<List<String>> paginated = PaginationUtil.paginate(values, page, limit);
-        return new LobbyRoundsResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(),
+        return new GetLobbyRoundsResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(),
                 paginated.getTotal());
     }
 
-    public RoundHistoryResponse toRoundHistoryResponse(List<Move> values, Integer page, Integer limit) {
+    public GetRoundHistoryResponse toRoundHistoryResponse(List<Move> values, Integer page, Integer limit) {
         ApiResponse<List<Move>> paginated = PaginationUtil.paginate(values, page, limit);
-        return new RoundHistoryResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(),
+        return new GetRoundHistoryResponse(paginated.getList(), paginated.getMsg(), paginated.getPage(),
                 paginated.getTotal());
     }
 }

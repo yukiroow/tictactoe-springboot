@@ -1,6 +1,5 @@
-package com.svi.tictactoespring.dto.websocket.snapshot;
+package com.svi.tictactoespring.dto.websocket.state;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.svi.tictactoespring.enums.LobbyState;
 import com.svi.tictactoespring.enums.MoveSymbol;
@@ -9,7 +8,6 @@ import com.svi.tictactoespring.enums.RoundState;
 import java.util.List;
 import java.util.UUID;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class LobbySnapshot {
     private final LobbyState state;
     private final List<PlayerSnapshot> players;
@@ -21,8 +19,6 @@ public class LobbySnapshot {
     private final RoundState roundState;
     private final MoveSymbol winner;
     private final Boolean draw;
-    @JsonProperty("graceseconds")
-    private final Integer graceSeconds;
 
     public LobbySnapshot(
             LobbyState state,
@@ -32,8 +28,7 @@ public class LobbySnapshot {
             MoveSymbol turn,
             RoundState roundState,
             MoveSymbol winner,
-            Boolean draw,
-            Integer graceSeconds
+            Boolean draw
     ) {
         this.state = state;
         this.players = List.copyOf(players);
@@ -43,7 +38,6 @@ public class LobbySnapshot {
         this.roundState = roundState;
         this.winner = winner;
         this.draw = draw;
-        this.graceSeconds = graceSeconds;
     }
 
     public LobbyState getState() {
@@ -78,8 +72,5 @@ public class LobbySnapshot {
         return draw;
     }
 
-    public Integer getGraceSeconds() {
-        return graceSeconds;
-    }
 }
 

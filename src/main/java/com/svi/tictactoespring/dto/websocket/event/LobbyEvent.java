@@ -6,7 +6,6 @@ import com.svi.tictactoespring.enums.LobbyEventType;
 
 import java.util.UUID;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public abstract class LobbyEvent {
     private final LobbyEventType type;
     @JsonProperty("lobbycode")
@@ -31,4 +30,5 @@ public abstract class LobbyEvent {
     public UUID getRoundId() {
         return roundId;
     }
+
 }

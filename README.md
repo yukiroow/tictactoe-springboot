@@ -1,6 +1,6 @@
 # XOxO Spring API
 
-A Spring Boot application for multiplayer Tic Tac Toe, with live gameplay over WebSocket (STOMP) and REST endpoints for player, lobby and round history.
+A Spring Boot application for multiplayer Tic Tac Toe, with REST endpoints for player/lobby/game actions and history, and WebSocket (STOMP) broadcasts for live lobby and game state updates.
 
 ## Requirements
 
@@ -72,4 +72,4 @@ Import `postman/tictactoe-spring.postman_collection.json` and set `baseUrl` to y
 
 ## Project Specification
 
-The full specification for gameplay, REST and STOMP routes, data models, storage and deployment is maintained in [STATE.md](docs/STATE.md).
+The full specification for gameplay, REST actions, STOMP state broadcasts, data models, storage and deployment is maintained in [STATE.md](docs/STATE.md).

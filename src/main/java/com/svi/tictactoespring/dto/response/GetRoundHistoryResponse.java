@@ -5,11 +5,11 @@ import com.svi.tictactoespring.model.Move;
 
 import java.util.List;
 
-public class RoundHistoryResponse extends ApiResponse<List<Move>> {
-    public RoundHistoryResponse() {
+public class GetRoundHistoryResponse extends ApiResponse<List<Move>> {
+    public GetRoundHistoryResponse() {
     }
 
-    public RoundHistoryResponse(List<Move> list, String msg, int page, int total) {
+    public GetRoundHistoryResponse(List<Move> list, String msg, int page, int total) {
         super(list, msg, page, total);
     }
 }

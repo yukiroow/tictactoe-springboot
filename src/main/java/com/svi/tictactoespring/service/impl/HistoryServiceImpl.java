@@ -1,10 +1,10 @@
 package com.svi.tictactoespring.service.impl;
 
-import com.svi.tictactoespring.dto.response.LobbiesResponse;
-import com.svi.tictactoespring.dto.response.LobbyRoundsResponse;
-import com.svi.tictactoespring.dto.response.PlayerLobbiesResponse;
-import com.svi.tictactoespring.dto.response.PlayersResponse;
-import com.svi.tictactoespring.dto.response.RoundHistoryResponse;
+import com.svi.tictactoespring.dto.response.GetLobbiesResponse;
+import com.svi.tictactoespring.dto.response.GetLobbyRoundsResponse;
+import com.svi.tictactoespring.dto.response.GetPlayerLobbiesResponse;
+import com.svi.tictactoespring.dto.response.GetPlayersResponse;
+import com.svi.tictactoespring.dto.response.GetRoundHistoryResponse;
 import com.svi.tictactoespring.mapper.response.HistoryResponseMapper;
 import com.svi.tictactoespring.model.Lobby;
 import com.svi.tictactoespring.model.Move;
@@ -36,7 +36,7 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     @Override
-    public PlayersResponse getPlayers(Integer page, Integer limit) {
+    public GetPlayersResponse getPlayers(Integer page, Integer limit) {
         PaginationUtil.validate(page, limit);
         List<String> players = playerRepository.getPlayers().stream()
                 .filter(player -> !player.getLobbies().isEmpty())
@@ -47,14 +47,14 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     @Override
-    public PlayerLobbiesResponse getPlayerLobbies(String username, Integer page, Integer limit) {
+    public GetPlayerLobbiesResponse getPlayerLobbies(String username, Integer page, Integer limit) {
         PaginationUtil.validate(page, limit);
         Player player = playerRepository.getPlayer(ValidationUtil.normalizeUsername(username));
         return historyResponseMapper.toPlayerLobbiesResponse(player.getLobbies(), page, limit);
     }
 
     @Override
-    public LobbiesResponse getLobbies(Integer page, Integer limit) {
+    public GetLobbiesResponse getLobbies(Integer page, Integer limit) {
         PaginationUtil.validate(page, limit);
         List<String> lobbies = lobbyRepository.getLobbies().stream()
                 .filter(lobby -> !lobby.getRounds().isEmpty())
@@ -65,7 +65,7 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     @Override
-    public LobbyRoundsResponse getLobbyRounds(String lobbycode, Integer page, Integer limit) {
+    public GetLobbyRoundsResponse getLobbyRounds(String lobbycode, Integer page, Integer limit) {
         PaginationUtil.validate(page, limit);
         Lobby lobby = lobbyRepository.getLobby(ValidationUtil.validateLobbyCode(lobbycode));
         List<String> rounds = lobby.getRounds().stream().map(UUID::toString).toList();
@@ -73,7 +73,7 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     @Override
-    public RoundHistoryResponse getRound(String roundid, Integer page, Integer limit) {
+    public GetRoundHistoryResponse getRound(String roundid, Integer page, Integer limit) {
         PaginationUtil.validate(page, limit);
         UUID id = ValidationUtil.parseRoundId(roundid);
         List<Move> moves = roundRepository.getRound(id).getMoves();

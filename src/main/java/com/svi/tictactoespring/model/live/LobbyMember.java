@@ -1,20 +1,20 @@
 package com.svi.tictactoespring.model.live;
 
-import com.svi.tictactoespring.enums.ConnectionState;
 import com.svi.tictactoespring.enums.PlayerRole;
+import com.svi.tictactoespring.enums.PlayerSlot;
 
 public class LobbyMember {
     private final String playerId;
     private final PlayerRole role;
-    private String sessionId;
-    private ConnectionState connectionState = ConnectionState.DISCONNECTED;
+    private final PlayerSlot slot;
     private boolean ready;
     private boolean playAgainVote;
     private boolean endGameVote;
 
-    public LobbyMember(String playerId, PlayerRole role) {
+    public LobbyMember(String playerId, PlayerRole role, PlayerSlot slot) {
         this.playerId = playerId;
         this.role = role;
+        this.slot = slot;
     }
 
     public String getPlayerId() {
@@ -25,20 +25,8 @@ public class LobbyMember {
         return role;
     }
 
-    public String getSessionId() {
-        return sessionId;
-    }
-
-    public void setSessionId(String sessionId) {
-        this.sessionId = sessionId;
-    }
-
-    public ConnectionState getConnectionState() {
-        return connectionState;
-    }
-
-    public void setConnectionState(ConnectionState connectionState) {
-        this.connectionState = connectionState;
+    public PlayerSlot getSlot() {
+        return slot;
     }
 
     public boolean isReady() {

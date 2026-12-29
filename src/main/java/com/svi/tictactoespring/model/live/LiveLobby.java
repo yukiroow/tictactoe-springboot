@@ -2,11 +2,10 @@ package com.svi.tictactoespring.model.live;
 
 import com.svi.tictactoespring.enums.LobbyState;
 import com.svi.tictactoespring.enums.PlayerRole;
+import com.svi.tictactoespring.enums.PlayerSlot;
 
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ScheduledFuture;
 
 public class LiveLobby {
     private final String lobbyCode;
@@ -15,13 +14,10 @@ public class LiveLobby {
     private final Map<String, LobbyMember> spectators = new HashMap<>();
     private LiveRound activeRound;
     private LobbyState state = LobbyState.WAITING;
-    private LobbyState stateBeforeReconnect;
-    private Instant reconnectDeadline;
-    private ScheduledFuture<?> disconnectTimer;
 
     public LiveLobby(String lobbyCode, String creatorId) {
         this.lobbyCode = lobbyCode;
-        this.creator = new LobbyMember(creatorId, PlayerRole.PLAYER);
+        this.creator = new LobbyMember(creatorId, PlayerRole.PLAYER, PlayerSlot.CREATOR);
     }
 
     public String getLobbyCode() {
@@ -60,27 +56,4 @@ public class LiveLobby {
         this.state = state;
     }
 
-    public LobbyState getStateBeforeReconnect() {
-        return stateBeforeReconnect;
-    }
-
-    public void setStateBeforeReconnect(LobbyState stateBeforeReconnect) {
-        this.stateBeforeReconnect = stateBeforeReconnect;
-    }
-
-    public Instant getReconnectDeadline() {
-        return reconnectDeadline;
-    }
-
-    public void setReconnectDeadline(Instant reconnectDeadline) {
-        this.reconnectDeadline = reconnectDeadline;
-    }
-
-    public ScheduledFuture<?> getDisconnectTimer() {
-        return disconnectTimer;
-    }
-
-    public void setDisconnectTimer(ScheduledFuture<?> disconnectTimer) {
-        this.disconnectTimer = disconnectTimer;
-    }
 }

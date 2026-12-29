@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.svi.tictactoespring.enums.MoveSymbol;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class RoundPlayer {
     @JsonProperty("playerid")
     private final String playerId;
