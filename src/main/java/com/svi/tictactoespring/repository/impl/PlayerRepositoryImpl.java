@@ -5,12 +5,16 @@ import com.svi.tictactoespring.config.StorageConfig;
 import com.svi.tictactoespring.constant.ValidationPattern;
 import com.svi.tictactoespring.exceptions.RecordNotFoundException;
 import com.svi.tictactoespring.exceptions.RecordReadException;
+import com.svi.tictactoespring.exceptions.RecordWriteException;
 import com.svi.tictactoespring.model.Player;
 import com.svi.tictactoespring.repository.PlayerRepository;
 import com.svi.tictactoespring.util.StorageFileUtil;
 import com.svi.tictactoespring.util.ValidationUtil;
 import org.springframework.stereotype.Repository;
 
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -25,10 +29,33 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     }
 
     @Override
+    public synchronized boolean createPlayerIfAbsent(String username) {
+        String playerId = ValidationUtil.normalizeUsername(username);
+        Path file = directory.resolve(playerId + ".txt");
+
+        if (StorageFileUtil.listIds(directory, ValidationPattern.USERNAME).stream()
+                .anyMatch(existingId -> existingId.equalsIgnoreCase(playerId))) {
+            return false;
+        }
+
+        try {
+            Files.createFile(file);
+            return true;
+        } catch (FileAlreadyExistsException exception) {
+            return false;
+        } catch (IOException | SecurityException exception) {
+            throw new RecordWriteException(ErrorMessage.RECORD_WRITE_FAILED.formatted(file), exception);
+        }
+    }
+
+    @Override
     public synchronized Player getPlayer(String username) {
         String playerId = ValidationUtil.normalizeUsername(username);
         Path file = directory.resolve(playerId + ".txt");
-        List<String> lobbies = StorageFileUtil.readValues(file);
+        List<String> lines = StorageFileUtil.readLines(file);
+        List<String> lobbies = lines.isEmpty() || (lines.size() == 1 && lines.getFirst().isEmpty())
+                ? new ArrayList<>()
+                : StorageFileUtil.readValues(file);
 
         try {
             lobbies.forEach(ValidationUtil::validateLobbyCode);
