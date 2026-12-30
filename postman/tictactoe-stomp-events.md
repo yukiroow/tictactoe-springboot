@@ -15,7 +15,7 @@ Send this STOMP frame, terminated by a NUL byte:
 ```text
 CONNECT
 accept-version:1.2
-heart-beat:0,0
+heart-beat:10000,10000
 
 <NUL>
 ```

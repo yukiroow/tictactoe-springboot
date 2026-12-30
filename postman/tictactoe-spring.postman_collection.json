@@ -655,12 +655,61 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('returns a lobby code', function () { pm.response.to.have.status(201); pm.collectionVariables.set('lobbyCode', pm.response.json().lobbycode); });"
+                  "pm.test('returns creator lobby state', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  var body = pm.response.json();",
+                  "  pm.expect(body.lobbycode).to.match(/^[A-Z0-9]{6}$/);",
+                  "  pm.expect(body.playerid).to.eql(pm.collectionVariables.get('username').toLowerCase());",
+                  "  pm.expect(body.role).to.eql('PLAYER');",
+                  "  pm.expect(body.slot).to.eql('CREATOR');",
+                  "  pm.expect(body.snapshot.state).to.eql('WAITING');",
+                  "  pm.expect(body.snapshot.players).to.have.lengthOf(1);",
+                  "  pm.expect(body.snapshot.players[0].playerid).to.eql(body.playerid);",
+                  "  pm.collectionVariables.set('lobbyCode', body.lobbycode);",
+                  "});"
                 ]
               }
             }
           ],
           "description": "Creates live lobby state and stores lobbyCode for later requests. This action triggers no history write and no lobby event."
+        },
+        {
+          "name": "POST creator self-join rejected",
+          "description": "Run after POST create lobby. The creator is already assigned the first player slot and cannot join the same lobby again.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{username}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/game/lobby/{{lobbyCode}}/join"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects creator self-join', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().msg).to.eql('The lobby creator cannot join their own lobby.'); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "POST join second player",
