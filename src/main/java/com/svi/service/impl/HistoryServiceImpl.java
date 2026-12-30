@@ -17,6 +17,7 @@ import com.svi.util.PaginationUtil;
 import com.svi.util.ValidationUtil;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -76,7 +77,9 @@ public class HistoryServiceImpl implements HistoryService {
     public GetRoundHistoryResponse getRound(String roundid, Integer page, Integer limit) {
         PaginationUtil.validate(page, limit);
         UUID id = ValidationUtil.parseRoundId(roundid);
-        List<Move> moves = roundRepository.getRound(id).getMoves();
+        List<Move> moves = roundRepository.getRound(id).getMoves().stream()
+                .sorted(Comparator.comparing(Move::getDateSave))
+                .toList();
         return historyResponseMapper.toRoundHistoryResponse(moves, page, limit);
     }
 
