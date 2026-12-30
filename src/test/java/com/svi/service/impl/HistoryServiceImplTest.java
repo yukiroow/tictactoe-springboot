@@ -1,5 +1,7 @@
 package com.svi.service.impl;
 
+import com.svi.dto.common.MoveSnapshot;
+import com.svi.mapper.MoveSnapshotMapper;
 import com.svi.mapper.response.HistoryResponseMapper;
 import com.svi.model.Move;
 import com.svi.model.Round;
@@ -12,7 +14,7 @@ import java.util.UUID;
 
 import static com.svi.enums.MoveSymbol.O;
 import static com.svi.enums.MoveSymbol.X;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HistoryServiceImplTest {
     @Test
@@ -47,13 +49,12 @@ class HistoryServiceImplTest {
                 null,
                 null,
                 roundRepository,
-                new HistoryResponseMapper()
+                new HistoryResponseMapper(new MoveSnapshotMapper())
         );
 
-        List<Move> moves = historyService.getRound(roundId.toString(), 1, 10).getList();
+        List<MoveSnapshot> moves = historyService.getRound(roundId.toString(), 1, 10).getList();
 
-        assertSame(firstMoveAtTie, moves.get(0));
-        assertSame(secondMoveAtTie, moves.get(1));
-        assertSame(laterMove, moves.get(2));
+        assertEquals(List.of("player1", "player2", "player3"),
+                moves.stream().map(MoveSnapshot::getPlayerId).toList());
     }
 }

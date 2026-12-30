@@ -22,12 +22,13 @@ import com.svi.enums.ReadySignal;
 import com.svi.enums.RoundState;
 import com.svi.exceptions.InvalidRequestException;
 import com.svi.exceptions.RecordNotFoundException;
+import com.svi.mapper.MoveSnapshotMapper;
+import com.svi.mapper.response.LobbySnapshotMapper;
 import com.svi.model.live.LiveLobby;
 import com.svi.model.live.LiveRound;
 import com.svi.model.live.LobbyMember;
 import com.svi.model.Move;
 import com.svi.dto.websocket.state.LobbySnapshot;
-import com.svi.mapper.response.LobbySnapshotMapper;
 import com.svi.repository.LobbyRepository;
 import com.svi.repository.PlayerRepository;
 import com.svi.repository.RoundRepository;
@@ -56,6 +57,7 @@ public class LobbyServiceImpl implements LobbyService {
     private final PlayerRepository playerRepository;
     private final RoundRepository roundRepository;
     private final LobbySnapshotMapper lobbySnapshotMapper;
+    private final MoveSnapshotMapper moveSnapshotMapper;
     private final ApplicationEventPublisher eventPublisher;
     private final SecureRandom random = new SecureRandom();
     private final ConcurrentMap<String, LiveLobby> liveLobbies = new ConcurrentHashMap<>();
@@ -65,12 +67,14 @@ public class LobbyServiceImpl implements LobbyService {
             PlayerRepository playerRepository,
             RoundRepository roundRepository,
             LobbySnapshotMapper lobbySnapshotMapper,
+            MoveSnapshotMapper moveSnapshotMapper,
             ApplicationEventPublisher eventPublisher
     ) {
         this.lobbyRepository = lobbyRepository;
         this.playerRepository = playerRepository;
         this.roundRepository = roundRepository;
         this.lobbySnapshotMapper = lobbySnapshotMapper;
+        this.moveSnapshotMapper = moveSnapshotMapper;
         this.eventPublisher = eventPublisher;
     }
 
@@ -257,7 +261,8 @@ public class LobbyServiceImpl implements LobbyService {
             }
 
             MoveRecordedEvent moveEvent = new MoveRecordedEvent(
-                    lobby.getLobbyCode(), round.getRoundId(), move, round.getBoard().getCells(),
+                    lobby.getLobbyCode(), round.getRoundId(), moveSnapshotMapper.toSnapshot(move),
+                    round.getBoard().getCells(),
                     round.getTurn(), round.getState()
             );
             publish(moveEvent);

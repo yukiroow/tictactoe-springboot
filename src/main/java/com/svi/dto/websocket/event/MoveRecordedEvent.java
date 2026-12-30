@@ -1,15 +1,15 @@
 package com.svi.dto.websocket.event;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.svi.dto.common.MoveSnapshot;
 import com.svi.enums.LobbyEventType;
 import com.svi.enums.MoveSymbol;
 import com.svi.enums.RoundState;
-import com.svi.model.Move;
 
 import java.util.UUID;
 
 public class MoveRecordedEvent extends LobbyEvent {
-    private final Move move;
+    private final MoveSnapshot move;
     private final MoveSymbol[] board;
     private final MoveSymbol turn;
     @JsonProperty("roundstate")
@@ -18,7 +18,7 @@ public class MoveRecordedEvent extends LobbyEvent {
     public MoveRecordedEvent(
             String lobbyCode,
             UUID roundId,
-            Move move,
+            MoveSnapshot move,
             MoveSymbol[] board,
             MoveSymbol turn,
             RoundState roundState
@@ -30,7 +30,7 @@ public class MoveRecordedEvent extends LobbyEvent {
         this.roundState = roundState;
     }
 
-    public Move getMove() {
+    public MoveSnapshot getMove() {
         return move;
     }
 
