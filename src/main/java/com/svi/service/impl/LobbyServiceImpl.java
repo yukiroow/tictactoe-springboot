@@ -3,6 +3,7 @@ package com.svi.service.impl;
 import com.svi.constant.ErrorMessage;
 import com.svi.dto.response.JoinLobbyResponse;
 import com.svi.dto.response.LeaveLobbyResponse;
+import com.svi.dto.response.CreateLobbyResponse;
 import com.svi.dto.websocket.common.RoundPlayer;
 import com.svi.dto.websocket.event.LobbyClosedEvent;
 import com.svi.dto.websocket.event.LobbyEvent;
@@ -79,7 +80,7 @@ public class LobbyServiceImpl implements LobbyService {
     }
 
     @Override
-    public synchronized String createLobby(String creatorId) {
+    public synchronized CreateLobbyResponse createLobby(String creatorId) {
         String normalizedCreatorId = ValidationUtil.normalizeUsername(creatorId);
         while (true) {
             String lobbyCode = generateLobbyCode();
@@ -89,7 +90,13 @@ public class LobbyServiceImpl implements LobbyService {
 
             LiveLobby liveLobby = new LiveLobby(lobbyCode, normalizedCreatorId);
             if (liveLobbies.putIfAbsent(lobbyCode, liveLobby) == null) {
-                return lobbyCode;
+                return new CreateLobbyResponse(
+                        lobbyCode,
+                        normalizedCreatorId,
+                        PlayerRole.PLAYER,
+                        PlayerSlot.CREATOR,
+                        lobbySnapshotMapper.toSnapshot(liveLobby)
+                );
             }
         }
     }
@@ -101,6 +108,9 @@ public class LobbyServiceImpl implements LobbyService {
 
         synchronized (lobby) {
             ensureOpen(lobby);
+            if (lobby.getCreator().getPlayerId().equals(normalizedPlayerId)) {
+                throw new InvalidRequestException(ErrorMessage.LOBBY_CREATOR_CANNOT_JOIN.getMessage());
+            }
             LobbyMember member = findMember(lobby, normalizedPlayerId);
             boolean newlyJoined = member == null;
             if (member == null) {

@@ -36,8 +36,7 @@ public class GameController {
     @PostMapping(path = "/lobby", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CreateLobbyResponse> createLobby(@Valid @RequestBody CreateLobbyRequest request) {
-        String lobbyCode = liveLobbyService.createLobby(request.getPlayerId());
-        CreateLobbyResponse response = new CreateLobbyResponse(lobbyCode);
+        CreateLobbyResponse response = liveLobbyService.createLobby(request.getPlayerId());
 
         return ResponseEntity.status(201).body(response);
     }

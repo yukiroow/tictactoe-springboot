@@ -14,8 +14,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(1)
 public class InvalidRequestExceptionMapper {
     @ExceptionHandler({InvalidRequestException.class, ConstraintViolationException.class})
-    public ResponseEntity<ErrorResponse> toResponse() {
-        ErrorResponse response = new ErrorResponse(ErrorMessage.RECORD_COULD_NOT_BE_SAVED.getMessage());
+    public ResponseEntity<ErrorResponse> toResponse(Exception exception) {
+        String message = exception instanceof InvalidRequestException
+                && ErrorMessage.LOBBY_CREATOR_CANNOT_JOIN.getMessage().equals(exception.getMessage())
+                ? exception.getMessage()
+                : ErrorMessage.RECORD_COULD_NOT_BE_SAVED.getMessage();
+        ErrorResponse response = new ErrorResponse(message);
 
         return ResponseEntity.badRequest()
                 .contentType(MediaType.APPLICATION_JSON)
