@@ -4,6 +4,7 @@ import com.svi.constant.ErrorMessage;
 import com.svi.constant.ValidationPattern;
 import com.svi.exceptions.InvalidRequestException;
 
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -28,7 +29,7 @@ public final class ValidationUtil {
             throw new InvalidRequestException(ErrorMessage.INVALID_LOBBY_CODE.getMessage());
         }
 
-        return lobbyCode;
+        return lobbyCode.toUpperCase(Locale.ROOT);
     }
 
     public static UUID parseRoundId(String roundId) {

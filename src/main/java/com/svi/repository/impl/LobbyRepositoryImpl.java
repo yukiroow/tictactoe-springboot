@@ -12,6 +12,8 @@ import com.svi.util.StorageFileUtil;
 import com.svi.util.ValidationUtil;
 import org.springframework.stereotype.Repository;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -29,26 +31,26 @@ public class LobbyRepositoryImpl implements LobbyRepository {
 
     @Override
     public synchronized List<String> getLobbyCodes() {
-        return StorageFileUtil.listIds(directory, ValidationPattern.LOBBY_CODE);
+        return StorageFileUtil.listIds(directory, ValidationPattern.LOBBY_CODE).stream()
+                .map(ValidationUtil::validateLobbyCode)
+                .distinct()
+                .sorted()
+                .toList();
     }
 
     @Override
     public synchronized Lobby getLobby(String lobbyCode) {
-        ValidationUtil.validateLobbyCode(lobbyCode);
-
-        if (!getLobbyCodes().contains(lobbyCode)) {
-            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.getMessage().formatted(lobbyCode));
-        }
-
-        List<String> values = StorageFileUtil.readValues(directory.resolve(lobbyCode + ".txt"));
+        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
+        String storedCode = findStoredCode(normalizedCode);
+        List<String> values = StorageFileUtil.readValues(directory.resolve(storedCode + ".txt"));
         try {
             List<UUID> rounds = new ArrayList<>(values.stream().map(ValidationUtil::parseRoundId).toList());
             if (new HashSet<>(rounds).size() != rounds.size()) {
-                throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.getMessage().formatted(lobbyCode));
+                throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.getMessage().formatted(normalizedCode));
             }
-            return new Lobby(lobbyCode, rounds);
+            return new Lobby(normalizedCode, rounds);
         } catch (IllegalArgumentException exception) {
-            throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.getMessage().formatted(lobbyCode), exception);
+            throw new RecordReadException(ErrorMessage.INVALID_LOBBY_RECORD.getMessage().formatted(normalizedCode), exception);
         }
     }
 
@@ -59,17 +61,20 @@ public class LobbyRepositoryImpl implements LobbyRepository {
 
     @Override
     public synchronized void saveLobbyRound(String lobbyCode, UUID roundId) {
-        ValidationUtil.validateLobbyCode(lobbyCode);
+        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
         Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED.getMessage());
-        Path file = directory.resolve(lobbyCode + ".txt");
+        Path file = directory.resolve(normalizedCode + ".txt");
 
-        if (getLobbyCodes().stream().anyMatch(code -> code.equalsIgnoreCase(lobbyCode) && !code.equals(lobbyCode))) {
-            throw new RecordWriteException(ErrorMessage.LOBBY_CODE_CONFLICT.getMessage().formatted(lobbyCode));
+        List<String> storedCodes = StorageFileUtil.listIds(directory, ValidationPattern.LOBBY_CODE).stream()
+                .filter(code -> code.equalsIgnoreCase(normalizedCode))
+                .toList();
+        if (storedCodes.size() > 1) {
+            throw new RecordWriteException(ErrorMessage.LOBBY_CODE_CONFLICT.getMessage().formatted(normalizedCode));
         }
 
         List<UUID> rounds;
         try {
-            rounds = getLobby(lobbyCode).getRounds();
+            rounds = getLobby(normalizedCode).getRounds();
         } catch (RecordNotFoundException exception) {
             rounds = new ArrayList<>();
         }
@@ -78,6 +83,43 @@ public class LobbyRepositoryImpl implements LobbyRepository {
             rounds.add(roundId);
             String associations = String.join(",", rounds.stream().map(UUID::toString).toList());
             StorageFileUtil.writeLines(file, List.of(associations));
+            Path storedFile = storedCodes.isEmpty()
+                    ? file
+                    : directory.resolve(storedCodes.getFirst() + ".txt");
+            boolean sameFile = false;
+            if (!storedCodes.isEmpty()) {
+                try {
+                    sameFile = Files.isSameFile(file, storedFile);
+                } catch (IOException exception) {
+                    throw new RecordWriteException(
+                            ErrorMessage.RECORD_WRITE_FAILED.getMessage().formatted(storedFile), exception
+                    );
+                }
+            }
+            if (!storedCodes.isEmpty() && !storedCodes.getFirst().equals(normalizedCode)
+                    && !sameFile) {
+                try {
+                    Files.delete(storedFile);
+                } catch (IOException exception) {
+                    throw new RecordWriteException(
+                            ErrorMessage.RECORD_WRITE_FAILED.getMessage().formatted(directory.resolve(storedCodes.getFirst() + ".txt")),
+                            exception
+                    );
+                }
+            }
         }
+    }
+
+    private String findStoredCode(String normalizedCode) {
+        List<String> storedCodes = StorageFileUtil.listIds(directory, ValidationPattern.LOBBY_CODE).stream()
+                .filter(code -> code.equalsIgnoreCase(normalizedCode))
+                .toList();
+        if (storedCodes.isEmpty()) {
+            throw new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.getMessage().formatted(normalizedCode));
+        }
+        if (storedCodes.size() > 1) {
+            throw new RecordReadException(ErrorMessage.LOBBY_CODE_CONFLICT.getMessage().formatted(normalizedCode));
+        }
+        return storedCodes.getFirst();
     }
 }

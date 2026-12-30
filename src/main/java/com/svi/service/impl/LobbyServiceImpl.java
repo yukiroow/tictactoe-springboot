@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentMap;
 
 @Service
 public class LobbyServiceImpl implements LobbyService {
-    private static final String CODE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final String CODE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final int CODE_LENGTH = 6;
 
     private final LobbyRepository lobbyRepository;
@@ -84,7 +84,7 @@ public class LobbyServiceImpl implements LobbyService {
             }
 
             LiveLobby liveLobby = new LiveLobby(lobbyCode, normalizedCreatorId);
-            if (liveLobbies.putIfAbsent(lobbyCode.toLowerCase(), liveLobby) == null) {
+            if (liveLobbies.putIfAbsent(lobbyCode, liveLobby) == null) {
                 return lobbyCode;
             }
         }
@@ -138,7 +138,7 @@ public class LobbyServiceImpl implements LobbyService {
                     && lobby.getSecondPlayer().getPlayerId().equals(normalizedPlayerId));
             if (closesLobby) {
                 lobby.setState(LobbyState.CLOSED);
-                liveLobbies.remove(lobby.getLobbyCode().toLowerCase(), lobby);
+                liveLobbies.remove(lobby.getLobbyCode(), lobby);
                 LobbyClosedEvent event = new LobbyClosedEvent(
                         lobby.getLobbyCode(),
                         lobby.getActiveRound() == null ? null : lobby.getActiveRound().getRoundId(),
@@ -339,7 +339,7 @@ public class LobbyServiceImpl implements LobbyService {
         if (lobbyCode == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(liveLobbies.get(lobbyCode.toLowerCase()));
+        return Optional.ofNullable(liveLobbies.get(ValidationUtil.validateLobbyCode(lobbyCode)));
     }
 
     private LiveLobby requireLiveLobby(String lobbyCode) {
@@ -366,10 +366,10 @@ public class LobbyServiceImpl implements LobbyService {
     }
 
     private boolean isCodeInUse(String lobbyCode) {
-        String normalizedCode = lobbyCode.toLowerCase();
+        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
         return liveLobbies.containsKey(normalizedCode)
                 || lobbyRepository.getLobbyCodes().stream()
-                .anyMatch(existingCode -> existingCode.equalsIgnoreCase(lobbyCode));
+                .anyMatch(existingCode -> existingCode.equals(normalizedCode));
     }
 
     private String generateLobbyCode() {

@@ -58,7 +58,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
                 : StorageFileUtil.readValues(file);
 
         try {
-            lobbies.forEach(ValidationUtil::validateLobbyCode);
+            lobbies = new ArrayList<>(lobbies.stream().map(ValidationUtil::validateLobbyCode).toList());
         } catch (IllegalArgumentException exception) {
             throw new RecordReadException(ErrorMessage.INVALID_PLAYER_RECORD.getMessage().formatted(playerId), exception);
         }
@@ -81,7 +81,7 @@ public class PlayerRepositoryImpl implements PlayerRepository {
     @Override
     public synchronized void savePlayerLobby(String username, String lobbyCode) {
         String playerId = ValidationUtil.normalizeUsername(username);
-        ValidationUtil.validateLobbyCode(lobbyCode);
+        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
         Path file = directory.resolve(playerId + ".txt");
 
         List<String> lobbies;
@@ -91,8 +91,8 @@ public class PlayerRepositoryImpl implements PlayerRepository {
             lobbies = new ArrayList<>();
         }
 
-        if (!lobbies.contains(lobbyCode)) {
-            lobbies.add(lobbyCode);
+        if (!lobbies.contains(normalizedCode)) {
+            lobbies.add(normalizedCode);
             StorageFileUtil.writeLines(file, List.of(String.join(",", lobbies)));
         }
     }
