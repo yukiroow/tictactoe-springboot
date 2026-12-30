@@ -13,8 +13,6 @@ public class PlayerSnapshot {
     private final boolean ready;
     @JsonProperty("playagainvote")
     private final boolean playAgainVote;
-    @JsonProperty("endgamevote")
-    private final boolean endGameVote;
     private final MoveSymbol symbol;
 
     public PlayerSnapshot(
@@ -23,7 +21,6 @@ public class PlayerSnapshot {
             PlayerSlot slot,
             boolean ready,
             boolean playAgainVote,
-            boolean endGameVote,
             MoveSymbol symbol
     ) {
         this.playerId = playerId;
@@ -31,7 +28,6 @@ public class PlayerSnapshot {
         this.slot = slot;
         this.ready = ready;
         this.playAgainVote = playAgainVote;
-        this.endGameVote = endGameVote;
         this.symbol = symbol;
     }
 
@@ -53,10 +49,6 @@ public class PlayerSnapshot {
 
     public boolean isPlayAgainVote() {
         return playAgainVote;
-    }
-
-    public boolean isEndGameVote() {
-        return endGameVote;
     }
 
     public MoveSymbol getSymbol() {

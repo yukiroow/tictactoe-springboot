@@ -45,8 +45,7 @@ Subscribe before triggering the REST action so the event is observed.
 | `MOVE_RECORDED` | POST `/game/lobby/{lobbycode}/move` accepted by REST | `type`, `lobbycode`, `roundid`, `move`, updated `board`, `turn`, `roundstate` |
 | `ROUND_ENDED` | An accepted move wins or fills the board | `type`, `lobbycode`, `roundid`, `winner`, `draw`, final `board` |
 | `PLAY_AGAIN_VOTE` | POST `/game/lobby/{lobbycode}/play-again` | `type`, `lobbycode`, prior `roundid`, `playerid`, `voted` |
-| `END_GAME_VOTE` | POST `/game/lobby/{lobbycode}/end` | `type`, `lobbycode`, current `roundid` or `null`, `playerid`, `voted` |
-| `LOBBY_CLOSED` | Mutual end votes, or creator/second player POSTs `/leave` | `type`, `lobbycode`, current `roundid` or `null`, `reason` (`MUTUAL_AGREEMENT` or `PLAYER_LEFT`) |
+| `LOBBY_CLOSED` | Creator/second player POSTs `/leave` | `type`, `lobbycode`, current `roundid` or `null`, `reason` (`PLAYER_LEFT`) |
 
 `PLAYER_READY` is sent before `ROUND_STARTED`. A winning/draw move sends `MOVE_RECORDED` before `ROUND_ENDED`. Repeated idempotent requests do not emit duplicate events. A spectator leave does not emit `LOBBY_CLOSED`.
 
@@ -58,5 +57,5 @@ Subscribe before triggering the REST action so the event is observed.
 4. Submit moves `X:0, O:3, X:1, O:4, X:2`. Expect five `MOVE_RECORDED` events and `ROUND_ENDED` with `winner:X` and `draw:false`.
 5. Have both players vote to play again. Expect two `PLAY_AGAIN_VOTE` events and then `ROUND_STARTED` with a new round UUID.
 6. Submit moves `X:0, O:4, X:8, O:2, X:6, O:3, X:5, O:7, X:1`. Expect nine `MOVE_RECORDED` events and `ROUND_ENDED` with `winner:null` and `draw:true`.
-7. Have both players vote to end. Expect two `END_GAME_VOTE` events and `LOBBY_CLOSED` with `reason:MUTUAL_AGREEMENT`.
+7. Have a player POST `/leave`. Expect `LOBBY_CLOSED` with `reason:PLAYER_LEFT`.
 8. Repeat in a second lobby while a second Postman WebSocket request subscribes only to that lobby. Confirm neither subscriber receives events for the other lobby.

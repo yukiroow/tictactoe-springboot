@@ -47,7 +47,6 @@ public class LobbySnapshotMapper {
                 member.getSlot(),
                 member.isReady(),
                 member.isPlayAgainVote(),
-                member.isEndGameVote(),
                 round == null ? null : round.getPlayerSymbols().get(member.getPlayerId())
         );
     }

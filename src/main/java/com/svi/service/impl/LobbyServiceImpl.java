@@ -320,8 +320,6 @@ public class LobbyServiceImpl implements LobbyService {
                 secondPlayer.setReady(false);
                 lobby.getCreator().setPlayAgainVote(false);
                 secondPlayer.setPlayAgainVote(false);
-                lobby.getCreator().setEndGameVote(false);
-                secondPlayer.setEndGameVote(false);
 
                 Map<String, MoveSymbol> playerSymbols = new LinkedHashMap<>();
                 playerSymbols.put(lobby.getCreator().getPlayerId(), MoveSymbol.X);
@@ -330,45 +328,6 @@ public class LobbyServiceImpl implements LobbyService {
                 lobby.setActiveRound(nextRound);
                 lobby.setState(LobbyState.PLAYING);
                 publishRoundStarted(lobby, nextRound);
-            }
-
-            return lobbySnapshotMapper.toSnapshot(lobby);
-        }
-    }
-
-    @Override
-    public LobbySnapshot voteEndLobby(String lobbyCode, String playerId) {
-        LiveLobby lobby = requireLiveLobby(lobbyCode);
-        String normalizedPlayerId = ValidationUtil.normalizeUsername(playerId);
-
-        synchronized (lobby) {
-            ensureOpen(lobby);
-            LobbyMember member = findMember(lobby, normalizedPlayerId);
-            if (member == null || member.getRole() != PlayerRole.PLAYER) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
-            }
-
-            if (!member.isEndGameVote()) {
-                member.setEndGameVote(true);
-                PlayerVoteEvent voteEvent = new PlayerVoteEvent(
-                        LobbyEventType.END_GAME_VOTE,
-                        lobby.getLobbyCode(),
-                        lobby.getActiveRound() == null ? null : lobby.getActiveRound().getRoundId(),
-                        normalizedPlayerId,
-                        true
-                );
-                publish(voteEvent);
-            }
-            LobbyMember secondPlayer = lobby.getSecondPlayer();
-            if (lobby.getCreator().isEndGameVote() && secondPlayer != null && secondPlayer.isEndGameVote()) {
-                lobby.setState(LobbyState.CLOSED);
-                liveLobbies.remove(lobby.getLobbyCode().toLowerCase(), lobby);
-                LobbyClosedEvent closedEvent = new LobbyClosedEvent(
-                        lobby.getLobbyCode(),
-                        lobby.getActiveRound() == null ? null : lobby.getActiveRound().getRoundId(),
-                        LobbyClosureReason.MUTUAL_AGREEMENT
-                );
-                publish(closedEvent);
             }
 
             return lobbySnapshotMapper.toSnapshot(lobby);

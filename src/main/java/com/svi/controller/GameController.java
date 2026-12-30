@@ -108,14 +108,4 @@ public class GameController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping(path = "/lobby/{lobbycode}/end", consumes = MediaType.APPLICATION_JSON_VALUE,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LobbySnapshot> voteEndLobby(
-            @PathVariable String lobbycode,
-            @Valid @RequestBody LobbyVoteRequest request
-    ) {
-        LobbySnapshot response = liveLobbyService.voteEndLobby(lobbycode, request.getPlayerId());
-        return ResponseEntity.ok(response);
-    }
-
 }
