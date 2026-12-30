@@ -42,7 +42,7 @@ The Payara deployment descriptor sets the application context root to `/tictacto
 | Interface | Path |
 |---|---|
 | REST base | `/tictactoe-springboot/api/v1` |
-| Health | `/tictactoe-springboot/api/v1/health` |
+| Actuator Health | `/tictactoe-springboot/api/v1/health` |
 | STOMP handshake | `/tictactoe-springboot/ws/v1` |
 
 The project foundation has been deployed and verified on Payara Server 7.2026.12 (build 21) with JDK 25.0.5.1. Health, HTTP CORS, STOMP 1.2 connections, and broker message delivery passed the deployment smoke test.

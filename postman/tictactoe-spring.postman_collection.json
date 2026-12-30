@@ -69,7 +69,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('returns HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('returns the health response', function () { pm.expect(pm.response.json().msg).to.eql('OK'); });"
+                  "pm.test('returns Actuator health status', function () { pm.expect(pm.response.json().status).to.eql('UP'); });"
                 ]
               }
             }
