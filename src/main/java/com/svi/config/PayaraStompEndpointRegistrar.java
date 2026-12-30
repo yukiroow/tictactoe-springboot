@@ -12,7 +12,6 @@ import jakarta.websocket.server.HandshakeRequest;
 import jakarta.websocket.server.ServerContainer;
 import jakarta.websocket.server.ServerEndpointConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.SubProtocolCapable;
@@ -24,7 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 
 @Component
-public class PayaraStompEndpointRegistrar implements ServletContextInitializer {
+public class PayaraStompEndpointRegistrar {
     private static final String HANDSHAKE_HEADERS = PayaraStompEndpointRegistrar.class.getName() + ".headers";
 
     private final CorsConfig corsConfig;
@@ -36,8 +35,7 @@ public class PayaraStompEndpointRegistrar implements ServletContextInitializer {
         this.stompHandler = stompHandler;
     }
 
-    @Override
-    public void onStartup(ServletContext servletContext) {
+    public void registerEndpoint(ServletContext servletContext) {
         Object container = servletContext.getAttribute(ServerContainer.class.getName());
         if (!(container instanceof ServerContainer serverContainer)
                 || !container.getClass().getName().startsWith("org.glassfish.tyrus.")) {

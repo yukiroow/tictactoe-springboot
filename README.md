@@ -51,16 +51,16 @@ The WAR contains a Jakarta CDI descriptor for Payara's Faces initialization and 
 
 ## Configuration
 
-Configure the servlet context parameters in [WEB-INF/web.xml](src/main/webapp/WEB-INF/web.xml).
+Application settings are configured in [application.properties](src/main/resources/application.properties).
 
-| Context parameter | Default |
+| Property | Default |
 |---|---|
 | `tictactoe.storage.root` | `textdb` (relative to the Payara instance root) |
 | `tictactoe.cors.allowed-origins` | `http://localhost:5173,http://127.0.0.1:5173` |
 
 The storage implementation resolves relative paths against Payara's `com.sun.aas.instanceRoot`. When running locally without that property, paths resolve against the working directory. An absolute path can also be configured. The application initializes the three textdb directories on startup. The text database lives outside the deployed WAR so that records survive redeployment.
 
-For standalone development using the packaged WAR and embedded Tomcat, pass the allowed origins as a Spring Boot command-line property. Payara reads the servlet context parameters from `web.xml`.
+The WAR keeps a `web.xml` deployment descriptor to register the Payara STOMP endpoint listener after Tyrus initializes; the descriptor contains no application settings. It also keeps `payara-web.xml` for the Payara context root and class loader, and `beans.xml` for CDI discovery. Both local execution and Payara deployment read application settings from `application.properties`; command-line properties can override them for standalone development.
 
 ```shell
 java -jar target/tictactoe-spring-1.0.0.war --tictactoe.cors.allowed-origins=http://localhost:5173,http://127.0.0.1:5173
