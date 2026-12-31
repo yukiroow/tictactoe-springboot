@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "XOxO Spring API",
-    "description": "REST endpoint checks for the deployed Tic Tac Toe application. Set baseUrl to the API base ending in /api/v1. REST events are published through STOMP; event connection, trigger steps, and payload expectations are documented in postman/tictactoe-stomp-events.md.",
+    "description": "REST endpoint checks for the deployed Tic Tac Toe application. Set baseUrl to the API base ending in /api/v1. The Sample data folder checks the current local Payara dataset of 14 lobby records. REST events are published through STOMP; event connection, trigger steps, and payload expectations are documented in postman/tictactoe-stomp-events.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -1534,6 +1534,41 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('creator leave closes the lobby', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().closed).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current sample data",
+      "item": [
+        {
+          "name": "GET seeded lobby records",
+          "description": "Checks the 14 lobby records currently created through the frontend on the local Payara instance.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/history/lobbies?page=1&limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('returns the 14 frontend-created lobby records', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.total).to.eql(14);",
+                  "  pm.expect(body.list).to.include.members(['1BV2XL', '2G7L97', '543DAY', '6ITUJ6', 'CK6D08', 'FH3CKA', 'H2UOZU', 'HDH2ZL', 'KMVIDO', 'NDZXLV', 'PAOHUP', 'PFSPO8', 'UQYBWO', 'ZWRTV2']);",
+                  "});"
                 ]
               }
             }

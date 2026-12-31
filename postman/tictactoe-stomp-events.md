@@ -2,6 +2,8 @@
 
 The HTTP collection is `tictactoe-spring.postman_collection.json`. Postman's exported HTTP collection format does not store raw WebSocket requests, so use the separate WebSocket request in Postman for this event flow. The deployed Payara endpoint accepts the STOMP frames over a WebSocket connection without requesting a WebSocket subprotocol.
 
+The collection's `Current sample data` folder checks the 14 lobby records created through the frontend. The project guide records the completed-round count and the interrupted spectator-test record.
+
 ## Connect and subscribe
 
 Create a Postman WebSocket request to:

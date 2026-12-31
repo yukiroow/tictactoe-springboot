@@ -20,21 +20,7 @@ On Windows PowerShell:
 .\mvnw.cmd clean package
 ```
 
-The build runs the backend test suite and creates `target/tictactoe-spring-1.0.0.war`.
-
-## Run locally
-
-Run the packaged application with the default context path and settings:
-
-```shell
-java -jar target/tictactoe-spring-1.0.0.war
-```
-
-Local REST base: `http://localhost:8080/tictactoe-springboot/api/v1`
-
-Health: `http://localhost:8080/tictactoe-springboot/api/v1/health`
-
-STOMP handshake: `ws://localhost:8080/tictactoe-springboot/ws/v1`
+The build creates `target/tictactoe-spring-1.0.0.war`.
 
 ## Configuration
 
@@ -59,6 +45,8 @@ asadmin start-domain
 asadmin deploy target/tictactoe-spring-1.0.0.war
 ```
 
+For an already deployed application, use `asadmin redeploy --name tictactoe-spring-1.0.0 target/tictactoe-spring-1.0.0.war`.
+
 `WEB-INF/payara-web.xml` configures the context root and classloader. `WEB-INF/beans.xml` enables CDI discovery. `WEB-INF/web.xml` registers a listener that adds the Tyrus WebSocket endpoint after container initialization; application properties remain in Spring configuration. The Payara bridge forwards WebSocket traffic to Spring's STOMP handler.
 
 ## API and tools
@@ -66,3 +54,5 @@ asadmin deploy target/tictactoe-spring-1.0.0.war
 All actions use REST. STOMP topics carry lobby updates to subscribers. The Postman collection is in [`postman/tictactoe-spring.postman_collection.json`](postman/tictactoe-spring.postman_collection.json); connection frames and event behavior are documented in [`postman/tictactoe-stomp-events.md`](postman/tictactoe-stomp-events.md).
 
 See [`docs/PROJECT.md`](docs/PROJECT.md) for routes, request/response models, state transitions, event topics, storage layout, implementation packages, and known limitations.
+
+The current local Payara sample dataset contains 14 lobbies and 67 completed rounds. Counts, usernames, and the interrupted spectator-test round are recorded in the project guide.

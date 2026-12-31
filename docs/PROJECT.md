@@ -24,14 +24,16 @@ src/main/java/com/svi/
   model/              Stored history and in-memory live domain models
   realtime/           Application event to STOMP broker relay
   repository/         Storage interfaces and text-file implementations
-  service/            Service interfaces and game/history behavior
+  service/            Service interfaces and history behavior
+  service/impl/       Interface implementations and facade coordination
+  service/lobby/      Membership, round operations, and the live lobby registry
   util/               Validation, pagination, and storage helpers
 src/main/resources/   application.properties
 src/main/webapp/      WEB-INF deployment descriptors
-src/test/java/        Unit and Spring context/endpoint tests
+(no test sources currently)
 ```
 
-Controllers handle HTTP mapping and request validation. Services own game rules and coordinate repositories. Mappers return explicit DTOs; persistence models are not intended as public response types. `LobbyEventListener` publishes application events to `/topic/lobbies/{lobbycode}`.
+Controllers handle HTTP mapping and request validation. `LobbyServiceImpl` delegates to `LobbyMemberService` and `LobbyRoundService`, which share `LiveLobbyRegistry`. `GameRules` contains pure board-win checks; request and round-state validation stays in `LobbyRoundService`. `LobbySubscriptionAuthorizer` validates STOMP destinations and membership, while the channel interceptor routes commands. Mappers return explicit DTOs; persistence models are not public response types. `LobbyEventListener` publishes application events to `/topic/lobbies/{lobbycode}`.
 
 ## Build and execution
 
@@ -49,7 +51,7 @@ On Windows PowerShell:
 java -jar target/tictactoe-spring-1.0.0.war
 ```
 
-The test phase runs as part of `clean package`. The default servlet context path is `/tictactoe-springboot`, so the local REST base is `/tictactoe-springboot/api/v1` and STOMP handshake path is `/tictactoe-springboot/ws/v1`.
+`clean package` compiles and packages the application; no test sources are currently present. The default servlet context path is `/tictactoe-springboot`, so the local REST base is `/tictactoe-springboot/api/v1` and STOMP handshake path is `/tictactoe-springboot/ws/v1`.
 
 ## Configuration and deployment
 
@@ -134,3 +136,7 @@ Writes use repository-level file operations; there is no database transaction sp
 ## Tests
 
 See the Postman collection and event guide under `postman/` for request examples. The sibling React repository's project guide is `../tictactoe-reactjs/docs/PROJECT.md` when the repositories share a parent folder.
+
+## Current Payara sample data
+
+The local Payara text store contains 14 lobby records for `yukiro`, `sakana`, `harry`, `jai`, `cazy`, and `katchy`. There are 67 completed rounds: 12 lobbies have five completed rounds each, and `H2UOZU` has seven. `ZWRTV2` was used to verify spectator access and has one interrupted, uncompleted round record; that lobby is closed. The frontend History view was used to verify the counts.
