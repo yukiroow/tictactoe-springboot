@@ -2,7 +2,10 @@ package com.svi.util;
 
 import com.svi.constant.ErrorMessage;
 import com.svi.constant.ValidationPattern;
+import com.svi.enums.PlayerRole;
 import com.svi.exceptions.InvalidRequestException;
+import com.svi.model.live.LiveLobby;
+import com.svi.model.live.LobbyMember;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -24,7 +27,7 @@ public final class ValidationUtil {
         return username.toLowerCase();
     }
 
-    public static String validateLobbyCode(String lobbyCode) {
+    public static String normalizeLobbyCode(String lobbyCode) {
         if (lobbyCode == null || !LOBBY_CODE.matcher(lobbyCode).matches()) {
             throw new InvalidRequestException(ErrorMessage.INVALID_LOBBY_CODE.getMessage());
         }
@@ -39,4 +42,5 @@ public final class ValidationUtil {
 
         return UUID.fromString(roundId);
     }
+
 }

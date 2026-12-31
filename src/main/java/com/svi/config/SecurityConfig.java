@@ -11,7 +11,7 @@ import org.springframework.web.filter.CorsFilter;
 @Configuration
 public class SecurityConfig {
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfig corsConfig) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfig corsConfig) {
         return http
                 .addFilterAt(corsConfig.corsFilter(), CorsFilter.class)
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/v1/**", "/ws/v1", "/ws/v1/**"))

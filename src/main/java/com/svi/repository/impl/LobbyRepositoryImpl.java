@@ -32,7 +32,7 @@ public class LobbyRepositoryImpl implements LobbyRepository {
     @Override
     public synchronized List<String> getLobbyCodes() {
         return StorageFileUtil.listIds(directory, ValidationPattern.LOBBY_CODE).stream()
-                .map(ValidationUtil::validateLobbyCode)
+                .map(ValidationUtil::normalizeLobbyCode)
                 .distinct()
                 .sorted()
                 .toList();
@@ -40,9 +40,10 @@ public class LobbyRepositoryImpl implements LobbyRepository {
 
     @Override
     public synchronized Lobby getLobby(String lobbyCode) {
-        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
+        String normalizedCode = ValidationUtil.normalizeLobbyCode(lobbyCode);
         String storedCode = findStoredCode(normalizedCode);
         List<String> values = StorageFileUtil.readValues(directory.resolve(storedCode + ".txt"));
+
         try {
             List<UUID> rounds = new ArrayList<>(values.stream().map(ValidationUtil::parseRoundId).toList());
             if (new HashSet<>(rounds).size() != rounds.size()) {
@@ -61,7 +62,7 @@ public class LobbyRepositoryImpl implements LobbyRepository {
 
     @Override
     public synchronized void saveLobbyRound(String lobbyCode, UUID roundId) {
-        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
+        String normalizedCode = ValidationUtil.normalizeLobbyCode(lobbyCode);
         Objects.requireNonNull(roundId, ErrorMessage.ROUND_ID_REQUIRED.getMessage());
         Path file = directory.resolve(normalizedCode + ".txt");
 

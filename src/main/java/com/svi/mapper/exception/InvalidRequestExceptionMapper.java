@@ -16,7 +16,8 @@ public class InvalidRequestExceptionMapper {
     @ExceptionHandler({InvalidRequestException.class, ConstraintViolationException.class})
     public ResponseEntity<ErrorResponse> toResponse(Exception exception) {
         String message = exception instanceof InvalidRequestException
-                && ErrorMessage.LOBBY_CREATOR_CANNOT_JOIN.getMessage().equals(exception.getMessage())
+                && (ErrorMessage.LOBBY_CREATOR_CANNOT_JOIN.getMessage().equals(exception.getMessage())
+                || ErrorMessage.PLAYER_ALREADY_JOINED.getMessage().equals(exception.getMessage()))
                 ? exception.getMessage()
                 : ErrorMessage.RECORD_COULD_NOT_BE_SAVED.getMessage();
         ErrorResponse response = new ErrorResponse(message);

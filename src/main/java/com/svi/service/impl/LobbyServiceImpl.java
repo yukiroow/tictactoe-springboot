@@ -6,7 +6,6 @@ import com.svi.dto.response.LeaveLobbyResponse;
 import com.svi.dto.response.CreateLobbyResponse;
 import com.svi.dto.websocket.common.RoundPlayer;
 import com.svi.dto.websocket.event.LobbyClosedEvent;
-import com.svi.dto.websocket.event.LobbyEvent;
 import com.svi.dto.websocket.event.MoveRecordedEvent;
 import com.svi.dto.websocket.event.PlayerJoinedEvent;
 import com.svi.dto.websocket.event.PlayerReadyEvent;
@@ -34,6 +33,7 @@ import com.svi.repository.LobbyRepository;
 import com.svi.repository.PlayerRepository;
 import com.svi.repository.RoundRepository;
 import com.svi.service.LobbyService;
+import com.svi.util.GameUtil;
 import com.svi.util.ValidationUtil;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -112,31 +112,26 @@ public class LobbyServiceImpl implements LobbyService {
                 throw new InvalidRequestException(ErrorMessage.LOBBY_CREATOR_CANNOT_JOIN.getMessage());
             }
             LobbyMember member = findMember(lobby, normalizedPlayerId);
-            boolean newlyJoined = member == null;
-            if (member == null) {
-                if (lobby.getSecondPlayer() == null) {
-                    member = new LobbyMember(normalizedPlayerId, PlayerRole.PLAYER, PlayerSlot.SECOND_PLAYER);
-                    lobby.setSecondPlayer(member);
-                    lobby.setState(LobbyState.READY);
-                } else {
-                    member = new LobbyMember(normalizedPlayerId, PlayerRole.SPECTATOR, null);
-                    lobby.getSpectators().put(normalizedPlayerId, member);
-                }
+            if (member != null) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_ALREADY_JOINED.getMessage());
             }
 
-            if (newlyJoined) {
-                PlayerJoinedEvent event = new PlayerJoinedEvent(
-                        lobby.getLobbyCode(), member.getPlayerId(), member.getRole(), member.getSlot()
-                );
-                publish(event);
+            if (lobby.getSecondPlayer() == null) {
+                member = new LobbyMember(normalizedPlayerId, PlayerRole.PLAYER, PlayerSlot.SECOND_PLAYER);
+                lobby.setSecondPlayer(member);
+                lobby.setState(LobbyState.READY);
+            } else {
+                member = new LobbyMember(normalizedPlayerId, PlayerRole.SPECTATOR, null);
+                lobby.getSpectators().put(normalizedPlayerId, member);
             }
 
-            return new JoinLobbyResponse(
-                    normalizedPlayerId,
-                    member.getRole(),
-                    member.getSlot(),
-                    lobbySnapshotMapper.toSnapshot(lobby)
+            PlayerJoinedEvent event = new PlayerJoinedEvent(
+                    lobby.getLobbyCode(), member.getPlayerId(), member.getRole(), member.getSlot()
             );
+            eventPublisher.publishEvent(event);
+
+            return new JoinLobbyResponse(normalizedPlayerId, member.getRole(), member.getSlot(),
+                    lobbySnapshotMapper.toSnapshot(lobby));
         }
     }
 
@@ -147,10 +142,12 @@ public class LobbyServiceImpl implements LobbyService {
 
         synchronized (lobby) {
             ensureOpen(lobby);
-            boolean closesLobby = lobby.getCreator().getPlayerId().equals(normalizedPlayerId)
-                    || (lobby.getSecondPlayer() != null
-                    && lobby.getSecondPlayer().getPlayerId().equals(normalizedPlayerId));
-            if (closesLobby) {
+            LobbyMember member = findMember(lobby, normalizedPlayerId);
+            if (member == null) {
+                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
+            }
+            boolean isSpectator = member.getRole() == PlayerRole.SPECTATOR;
+            if (!isSpectator) {
                 lobby.setState(LobbyState.CLOSED);
                 liveLobbies.remove(lobby.getLobbyCode(), lobby);
                 LobbyClosedEvent event = new LobbyClosedEvent(
@@ -158,7 +155,7 @@ public class LobbyServiceImpl implements LobbyService {
                         lobby.getActiveRound() == null ? null : lobby.getActiveRound().getRoundId(),
                         LobbyClosureReason.PLAYER_LEFT
                 );
-                publish(event);
+                eventPublisher.publishEvent(event);
                 return new LeaveLobbyResponse(lobby.getLobbyCode(), normalizedPlayerId, true);
             }
 
@@ -194,7 +191,7 @@ public class LobbyServiceImpl implements LobbyService {
             PlayerReadyEvent playerReadyEvent = new PlayerReadyEvent(
                     lobby.getLobbyCode(), normalizedPlayerId, true
             );
-            publish(playerReadyEvent);
+            eventPublisher.publishEvent(playerReadyEvent);
             LobbyMember secondPlayer = lobby.getSecondPlayer();
             if (secondPlayer != null && lobby.getCreator().isReady() && secondPlayer.isReady()
                     && lobby.getActiveRound() == null) {
@@ -218,35 +215,16 @@ public class LobbyServiceImpl implements LobbyService {
 
         synchronized (lobby) {
             ensureOpen(lobby);
-            LobbyMember member = findMember(lobby, normalizedPlayerId);
-            if (member == null || member.getRole() != PlayerRole.PLAYER) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
-            }
-            if (location < 0 || location > 8) {
-                throw new InvalidRequestException(ErrorMessage.INVALID_MOVE_LOCATION.getMessage());
-            }
+            requireActivePlayer(lobby, normalizedPlayerId);
 
-            LiveRound round = lobby.getActiveRound();
-            if (round == null || !round.getRoundId().equals(requestedRoundId)) {
-                throw new InvalidRequestException(ErrorMessage.STALE_ROUND.getMessage());
-            }
-            if (lobby.getState() != LobbyState.PLAYING || round.getState() != RoundState.ACTIVE) {
-                throw new InvalidRequestException(ErrorMessage.ROUND_NOT_ACTIVE.getMessage());
-            }
-
+            LiveRound round = GameUtil.requireActiveRound(lobby, requestedRoundId);
             MoveSymbol symbol = round.getPlayerSymbols().get(normalizedPlayerId);
-            if (symbol == null) {
-                throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
-            }
-            if (symbol != round.getTurn()) {
-                throw new InvalidRequestException(ErrorMessage.NOT_PLAYER_TURN.getMessage());
-            }
-            if (round.getBoard().getCell(location) != null) {
-                throw new InvalidRequestException(ErrorMessage.CELL_OCCUPIED.getMessage());
-            }
+
+            GameUtil.requireValidMoveContext(location, symbol, round);
 
             LocalDateTime saveTime = LocalDateTime.now(ZoneOffset.UTC).withNano(0);
             Move move = new Move(normalizedPlayerId, symbol, location, saveTime);
+
             if (round.getMoves().isEmpty()) {
                 lobbyRepository.saveLobbyRound(lobby.getLobbyCode(), round.getRoundId());
                 playerRepository.savePlayerLobby(lobby.getCreator().getPlayerId(), lobby.getLobbyCode());
@@ -258,7 +236,8 @@ public class LobbyServiceImpl implements LobbyService {
 
             round.getMoves().add(move);
             round.getBoard().setCell(location, symbol);
-            if (hasWinningLine(round.getBoard().getCells(), symbol)) {
+
+            if (GameUtil.hasWinningLine(round.getBoard().getCells(), symbol)) {
                 round.setWinner(symbol);
                 round.setState(RoundState.COMPLETED);
                 lobby.setState(LobbyState.ROUND_ENDED);
@@ -275,31 +254,17 @@ public class LobbyServiceImpl implements LobbyService {
                     round.getBoard().getCells(),
                     round.getTurn(), round.getState()
             );
-            publish(moveEvent);
+            eventPublisher.publishEvent(moveEvent);
             if (round.getState() == RoundState.COMPLETED) {
                 RoundEndedEvent roundEndedEvent = new RoundEndedEvent(
                         lobby.getLobbyCode(), round.getRoundId(), round.getWinner(), round.isDraw(),
                         round.getBoard().getCells()
                 );
-                publish(roundEndedEvent);
+                eventPublisher.publishEvent(roundEndedEvent);
             }
 
             return lobbySnapshotMapper.toSnapshot(lobby);
         }
-    }
-
-    private boolean hasWinningLine(MoveSymbol[] cells, MoveSymbol symbol) {
-        int[][] lines = {
-                {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
-                {0, 3, 6}, {1, 4, 7}, {2, 5, 8},
-                {0, 4, 8}, {2, 4, 6}
-        };
-        for (int[] line : lines) {
-            if (cells[line[0]] == symbol && cells[line[1]] == symbol && cells[line[2]] == symbol) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override
@@ -327,7 +292,7 @@ public class LobbyServiceImpl implements LobbyService {
                     LobbyEventType.PLAY_AGAIN_VOTE, lobby.getLobbyCode(), lobby.getActiveRound().getRoundId(),
                     normalizedPlayerId, true
             );
-            publish(voteEvent);
+            eventPublisher.publishEvent(voteEvent);
 
             LobbyMember secondPlayer = lobby.getSecondPlayer();
             if (lobby.getCreator().isPlayAgainVote() && secondPlayer != null && secondPlayer.isPlayAgainVote()) {
@@ -354,11 +319,18 @@ public class LobbyServiceImpl implements LobbyService {
         if (lobbyCode == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(liveLobbies.get(ValidationUtil.validateLobbyCode(lobbyCode)));
+        return Optional.ofNullable(liveLobbies.get(ValidationUtil.normalizeLobbyCode(lobbyCode)));
+    }
+
+    private void requireActivePlayer(LiveLobby lobby, String playerId) {
+        LobbyMember member = findMember(lobby, playerId);
+        if (member == null || member.getRole() != PlayerRole.PLAYER) {
+            throw new InvalidRequestException(ErrorMessage.PLAYER_NOT_IN_LOBBY.getMessage());
+        }
     }
 
     private LiveLobby requireLiveLobby(String lobbyCode) {
-        String validatedLobbyCode = ValidationUtil.validateLobbyCode(lobbyCode);
+        String validatedLobbyCode = ValidationUtil.normalizeLobbyCode(lobbyCode);
         return findLiveLobby(validatedLobbyCode)
                 .orElseThrow(() -> new RecordNotFoundException(ErrorMessage.LOBBY_NOT_FOUND.getMessage().formatted(lobbyCode)));
     }
@@ -381,7 +353,7 @@ public class LobbyServiceImpl implements LobbyService {
     }
 
     private boolean isCodeInUse(String lobbyCode) {
-        String normalizedCode = ValidationUtil.validateLobbyCode(lobbyCode);
+        String normalizedCode = ValidationUtil.normalizeLobbyCode(lobbyCode);
         return liveLobbies.containsKey(normalizedCode)
                 || lobbyRepository.getLobbyCodes().stream()
                 .anyMatch(existingCode -> existingCode.equals(normalizedCode));
@@ -405,10 +377,7 @@ public class LobbyServiceImpl implements LobbyService {
         RoundStartedEvent event = new RoundStartedEvent(
                 lobby.getLobbyCode(), round.getRoundId(), players, round.getBoard().getCells(), round.getTurn()
         );
-        publish(event);
-    }
-
-    private void publish(LobbyEvent event) {
         eventPublisher.publishEvent(event);
     }
+
 }

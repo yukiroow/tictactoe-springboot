@@ -750,8 +750,8 @@
           "description": "First new username becomes the second player. After subscribing to the topic, this request triggers PLAYER_JOINED."
         },
         {
-          "name": "POST repeat join keeps role",
-          "description": "Run after the second-player join request; this is idempotent and triggers no duplicate PLAYER_JOINED event.",
+          "name": "POST repeat join rejected",
+          "description": "Run after the second-player join request. A player already in this lobby cannot join again.",
           "request": {
             "method": "POST",
             "header": [
@@ -781,7 +781,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('keeps the assigned role', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('PLAYER'); });"
+                  "pm.test('rejects duplicate player join', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().msg).to.eql('Player has already joined this lobby.'); });"
                 ]
               }
             }

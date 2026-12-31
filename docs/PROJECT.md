@@ -100,7 +100,7 @@ Paginated responses use `{ "list": ..., "msg": ..., "page": ..., "total": ... }`
 ## Lobby and round behavior
 
 - Create reserves an in-memory lobby and the creator's first player slot. The creator receives the initial snapshot in the create response and does not call join.
-- The first distinct joining username becomes the second player; later distinct usernames become spectators. Repeated join by an existing member returns that member's existing role.
+- The first distinct joining username becomes the second player; later distinct usernames become spectators. A creator or existing member cannot join the lobby a second time.
 - Both assigned players must be ready before a round starts. Creator plays X and the second player plays O; X begins.
 - A round is a 3×3 board with locations 0–8. The service validates membership, role, turn, round ID, board location, occupancy, and terminal state.
 - A winning line or a full board ends a round. Both players voting to play again starts a new round in the same lobby. End-game voting is not part of the current API.
@@ -115,7 +115,7 @@ Connect to `/ws/v1` relative to the application context, then subscribe to:
 /topic/lobbies/{UPPERCASE_LOBBY_CODE}
 ```
 
-REST owns every game action. The browser sends STOMP protocol frames for connection and subscription management; it does not send game commands. The broker heartbeat interval is 10 seconds in each direction. Current event types include player join, readiness, round start, move recorded, round end, rematch vote, and lobby closure. Payload fields are defined in `src/main/java/com/svi/dto/websocket/event/` and snapshot state DTOs are under `dto/websocket/state/`.
+REST owns every game action. The browser sends its `playerid` in the STOMP `CONNECT` headers, then sends protocol frames for connection and subscription management; it does not send game commands. The server validates lobby membership at `SUBSCRIBE`. The broker heartbeat interval is 10 seconds in each direction. When the last STOMP session for a member disconnects, the backend processes a leave; player departure closes the lobby and spectator departure removes that spectator. Current event types include player join, readiness, round start, move recorded, round end, rematch vote, and lobby closure. Payload fields are defined in `src/main/java/com/svi/dto/websocket/event/` and snapshot state DTOs are under `dto/websocket/state/`.
 
 The React client builds its WebSocket URL from `VITE_WS_URL` and subscribes using the normalized lobby code.
 

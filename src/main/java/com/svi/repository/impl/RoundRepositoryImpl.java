@@ -49,8 +49,7 @@ public class RoundRepositoryImpl implements RoundRepository {
 
         try {
             List<Move> moves = new ArrayList<>(lines.stream().map(this::parseMove).toList());
-            Round round = new Round(roundId, moves);
-            return round;
+            return new Round(roundId, moves);
         } catch (RuntimeException exception) {
             throw new RecordReadException(ErrorMessage.INVALID_ROUND_RECORD.getMessage().formatted(roundId), exception);
         }
@@ -94,8 +93,8 @@ public class RoundRepositoryImpl implements RoundRepository {
             throw new IllegalArgumentException(ErrorMessage.INVALID_STORED_USERNAME.getMessage());
         }
 
-        Move move = new Move(playerId, MoveSymbol.valueOf(fields[1]), Integer.parseInt(fields[2]), DateTimeFormat.parse(fields[3]));
-        return move;
+        return new Move(playerId, MoveSymbol.valueOf(fields[1]), Integer.parseInt(fields[2]),
+                DateTimeFormat.parse(fields[3]));
     }
 
     private String formatMove(Move move) {

@@ -37,7 +37,6 @@ public class GameController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CreateLobbyResponse> createLobby(@Valid @RequestBody CreateLobbyRequest request) {
         CreateLobbyResponse response = liveLobbyService.createLobby(request.getPlayerId());
-
         return ResponseEntity.status(201).body(response);
     }
 

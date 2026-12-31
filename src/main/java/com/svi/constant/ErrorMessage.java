@@ -23,6 +23,7 @@ public enum ErrorMessage {
     LOBBY_NOT_FOUND("Lobby not found: %s"),
     PLAYER_NOT_IN_LOBBY("Player is not a member of this lobby."),
     LOBBY_CREATOR_CANNOT_JOIN("The lobby creator cannot join their own lobby."),
+    PLAYER_ALREADY_JOINED("Player has already joined this lobby."),
     LOBBY_NOT_READY("Lobby is not accepting readiness signals."),
     INVALID_READY_SIGNAL("Invalid readiness signal."),
     ROUND_NOT_ACTIVE("Round is not active."),
