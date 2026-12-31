@@ -1,4 +1,4 @@
-# Tic Tac Toe Spring Boot API
+# XOxO Spring Boot API
 
 Spring Boot backend for the multiplayer Tic Tac Toe client. It provides REST commands and paginated history, stores completed game history in text files, and broadcasts lobby state changes over STOMP. The current architecture, payloads, storage, and deployment specifics are in [`docs/PROJECT.md`](docs/PROJECT.md).
 
