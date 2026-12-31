@@ -5,7 +5,7 @@ import com.svi.dto.request.CreatePlayerRequest;
 import com.svi.dto.request.JoinLobbyRequest;
 import com.svi.dto.request.LeaveLobbyRequest;
 import com.svi.dto.request.MoveLobbyRequest;
-import com.svi.dto.request.LobbyVoteRequest;
+import com.svi.dto.request.PlayAgainRequest;
 import com.svi.dto.request.ReadyLobbyRequest;
 import com.svi.dto.response.CreateLobbyResponse;
 import com.svi.dto.response.JoinLobbyResponse;
@@ -100,7 +100,7 @@ public class GameController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LobbySnapshot> votePlayAgain(
             @PathVariable String lobbycode,
-            @Valid @RequestBody LobbyVoteRequest request
+            @Valid @RequestBody PlayAgainRequest request
     ) {
         LobbySnapshot response = liveLobbyService.votePlayAgain(lobbycode, request.getPlayerId());
         return ResponseEntity.ok(response);

@@ -5,16 +5,16 @@ import com.svi.constant.ValidationPattern;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-public class LobbyVoteRequest {
+public class PlayAgainRequest {
     @NotBlank
     @Pattern(regexp = ValidationPattern.USERNAME)
     @JsonProperty("playerid")
     private String playerId;
 
-    public LobbyVoteRequest() {
+    public PlayAgainRequest() {
     }
 
-    public LobbyVoteRequest(String playerId) {
+    public PlayAgainRequest(String playerId) {
         this.playerId = playerId;
     }
 
@@ -26,3 +26,4 @@ public class LobbyVoteRequest {
         this.playerId = playerId;
     }
 }
+

@@ -5,12 +5,12 @@ import com.svi.enums.LobbyEventType;
 
 import java.util.UUID;
 
-public class PlayerVoteEvent extends LobbyEvent {
+public class PlayAgainVoteEvent extends LobbyEvent {
     @JsonProperty("playerid")
     private final String playerId;
     private final boolean voted;
 
-    public PlayerVoteEvent(
+    public PlayAgainVoteEvent(
             LobbyEventType type,
             String lobbyCode,
             UUID roundId,
@@ -30,4 +30,5 @@ public class PlayerVoteEvent extends LobbyEvent {
         return voted;
     }
 }
+
 
