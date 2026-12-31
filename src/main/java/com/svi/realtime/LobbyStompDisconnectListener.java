@@ -35,9 +35,7 @@ public class LobbyStompDisconnectListener {
             String lobbyCode = memberKey.substring(separator + 1);
             try {
                 lobbyService.leaveLobby(lobbyCode, playerId);
-            } catch (InvalidRequestException | RecordNotFoundException ignored) {
-                // A REST leave or lobby closure may have completed before the socket disconnect arrived.
-            }
+            } catch (InvalidRequestException | RecordNotFoundException ignored) {}
         }
     }
 }
